@@ -23,6 +23,7 @@ Indoor Steps: a single-file web app (`index.html`) for logging indoor walking. E
 ## Workflow
 
 - Every change goes through a pull request. Never commit directly to `main`.
-- Before making a change, check whether the current PR has been merged or closed (`gh pr view <branch> --json state`):
+- Claude opens the PRs itself. `gh` isn't installed here, so it uses Claude in Chrome on github.com, where the user is signed in.
+- Before making a change, check whether the current PR has been merged or closed. Look at the PR page; `git fetch` plus the branch state alone won't show a squash merge.
   - **Still open:** commit and push the change to that PR's branch.
   - **Merged or closed:** update `main` (`git checkout main && git pull`), then start a new branch and open a new PR.
