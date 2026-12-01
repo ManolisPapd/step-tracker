@@ -5,7 +5,15 @@
 Indoor Steps: a single-file web app (`index.html`) for logging indoor walking. Everything lives in that one file: markup, a `<style>` block and a `<script>` block.
 
 - **No build step, no dependencies, no frameworks.** Don't add `package.json`, bundlers, CDNs or extra JS/CSS files. Keep it as one self-contained `index.html`.
-- To run it, open `index.html` in a browser.
+- To run it, use the local live-reload server (see Preview below), not `file://`.
+
+## Preview (always)
+
+- Whenever you work on the UI, first make sure a local live-reload server is running, then open the app at its `http://localhost` address in the browser (Claude in Chrome, which is connected to Brave).
+- Start it in the background from the project root: `npx --yes live-server --port=8080 --no-browser`. If port 8080 is busy, reuse the server already running there instead of starting a second one.
+- Don't add `live-server` to the project (no `package.json`); `npx` runs it on the fly.
+- After each change, check the result in the browser yourself (screenshot, click through the flow, read console errors) before saying it's done.
+- Leave the server running at the end of the session and tell the user the URL.
 
 ## Code notes
 
