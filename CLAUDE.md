@@ -23,7 +23,9 @@ Indoor Steps: a single-file web app (`index.html`) for logging indoor walking. E
 ## Workflow
 
 - Every change goes through a pull request. Never commit directly to `main`.
-- Claude opens the PRs itself. `gh` isn't installed here, so it uses Claude in Chrome on github.com, where the user is signed in.
-- Before making a change, check whether the current PR has been merged or closed. Look at the PR page; `git fetch` plus the branch state alone won't show a squash merge.
+- Claude opens the PRs itself from the terminal, without a browser. The user reviews them on github.com. `gh` isn't installed, so use the helper `~/.claude/scripts/ghpr.js`, which calls the GitHub API with the token from Git Credential Manager:
+  - `node ~/.claude/scripts/ghpr.js create main "<title>" <bodyFile>` opens a PR from the current branch.
+  - `node ~/.claude/scripts/ghpr.js state [branch]` reports whether that branch's PR is open, closed or merged (squash merges included).
+- Before making a change, check whether the current PR has been merged or closed with `ghpr.js state`:
   - **Still open:** commit and push the change to that PR's branch.
   - **Merged or closed:** update `main` (`git checkout main && git pull`), then start a new branch and open a new PR.
