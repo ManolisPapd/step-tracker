@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indoor Steps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<style>
+/* VOICE: calm personal utility, quick to use mid-walk
+   IDEA: a pedometer dial on a watch face
+   PICTURE: big progress ring for today, with a round Log button under it
+   COLOUR and TYPE: white / near-black, signal orange accent; Archivo wide 800 numerals
+   LAYOUT: one column, ring first, log sheet slides up, settings and history below */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1012);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e6e6e6,#26282c);--card:light-dark(#f5f5f4,#18191c);--acc:#ff5a1f;--acc2:light-dark(#ffe3d6,#3a1d10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:20px 18px 60px}
+h1{font-size:32px;line-height:1.05;font-stretch:112%;font-weight:800;margin:4px 0 2px}
+h2{font-size:20px;font-stretch:112%;font-weight:800;margin:0 0 12px}
+.sub{color:var(--mute);margin:0 0 14px}
+.dial{position:relative;width:min(78vw,320px);aspect-ratio:1;margin:8px auto 0}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.big{font-size:clamp(40px,12vw,56px);font-weight:800;font-stretch:118%;line-height:1;font-variant-numeric:tabular-nums}
+.mid small{color:var(--mute);font-size:15px}
+.stats{display:flex;justify-content:center;gap:28px;margin:10px 0 18px;color:var(--mute);font-size:15px}
+.stats b{color:var(--ink);font-size:18px;display:block;text-align:center;font-variant-numeric:tabular-nums}
+.logbtn{display:grid;place-items:center;width:120px;height:120px;margin:0 auto 26px;border-radius:50%;border:0;background:var(--acc);color:#fff;font:800 18px/1.1 Archivo,sans-serif;font-stretch:112%;cursor:pointer;box-shadow:0 10px 24px -8px #ff5a1f99;transition:transform .15s}
+.logbtn:active{transform:scale(.94)}
+.logbtn span{font-size:40px;line-height:.8;display:block}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border-radius:18px;padding:18px;margin-bottom:16px}
+label.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600}
+label.row output{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hint{color:var(--mute);font-size:14px;margin:2px 0 10px}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+input[type=range]:disabled{opacity:.4;filter:grayscale(1);cursor:not-allowed}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.head h2{margin:0}
+.lock{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer;white-space:nowrap}
+.lock[aria-pressed=false]{background:var(--acc2);border-color:var(--acc)}
+.lock svg{width:18px;height:18px}
+ul{list-style:none;margin:0;padding:0}
+li.entry{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+li.entry:first-child{border-top:0}
+.entry .t{color:var(--mute);width:3.2em;font-variant-numeric:tabular-nums}
+.entry .w{flex:1}.entry .w b{font-variant-numeric:tabular-nums}
+.x{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer;font-size:20px}
+.empty{color:var(--mute);margin:0}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:3.2em minmax(0,1fr) 4.6em;gap:10px;align-items:center;font-size:14px}
+.bar .tr{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar .fl{height:100%;background:var(--acc);border-radius:7px}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar.today .d{font-weight:800}
+/* sheet */
+.scrim{position:fixed;inset:0;background:#0008;opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--bg);border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease}
+.open .scrim{opacity:1;pointer-events:auto}.open .sheet{transform:none}
+.stepper{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 4px}
+.stepper button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;font-weight:700;cursor:pointer}
+.stepper .mins{text-align:center;width:4.2em}
+.stepper input{width:100%;text-align:center;border:0;background:none;color:var(--ink);font-size:44px;font-weight:800;font-stretch:118%;padding:0}
+.stepper small{color:var(--mute);display:block;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.chips button{min-width:56px;height:44px;border-radius:22px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font-weight:600}
+.chips button.on{background:var(--acc2);border-color:var(--acc)}
+.preview{text-align:center;margin:6px 0 16px;font-size:17px}
+.preview b{font-size:24px;font-variant-numeric:tabular-nums}
+.save{width:100%;height:56px;border:0;border-radius:16px;background:var(--acc);color:#fff;font-weight:800;font-size:18px;cursor:pointer}
+.ghost{height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font-weight:600}
+textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:14px/1.4 ui-monospace,monospace;padding:10px;margin:8px 0}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:14px;display:flex;gap:12px;align-items:center;transition:transform .2s;z-index:5}
+.toast.show{transform:translate(-50%,0)}
+.toast button{background:none;border:0;color:var(--acc);font-weight:800;cursor:pointer;min-height:36px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <h1>Indoor steps</h1>
+  <p class="sub" id="today"></p>
+
+  <div class="dial" aria-label="Today's progress">
+    <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" fill="none" stroke="var(--line)" stroke-width="16"/><circle id="arc" cx="100" cy="100" r="86" fill="none" stroke="var(--acc)" stroke-width="16" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35" style="transition:stroke-dashoffset .5s ease"/></svg>
+    <div class="mid"><div class="big" id="tSteps">0</div><small id="tGoal">of 10,000 steps</small></div>
+  </div>
+  <div class="stats">
+    <div><b id="tMin">0</b>minutes</div>
+    <div><b id="tLeft">0</b>to go</div>
+    <div><b id="tLeftMin">0</b>min left</div>
+  </div>
+
+  <button class="logbtn" id="openLog" aria-haspopup="dialog"><div><span>+</span>Log walk</div></button>
+
+  <section class="card">
+    <h2>Today's walks</h2>
+    <ul id="list"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Last 7 days</h2>
+    <div class="bars" id="week"></div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>Your pace</h2><button class="lock" id="lock" aria-pressed="true"></button></div>
+    <label class="row" for="rate">Steps in 2 minutes <output id="rateOut">165</output></label>
+    <p class="hint" id="rateHint">82.5 steps per minute</p>
+    <input type="range" id="rate" min="80" max="300" step="1" value="165">
+    <label class="row" for="goal" style="margin-top:10px">Daily goal <output id="goalOut">10,000</output></label>
+    <p class="hint" id="goalHint"></p>
+    <input type="range" id="goal" min="2000" max="20000" step="500" value="10000">
+    <p class="hint">Changing your pace only affects walks you log from now on.</p>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>Backup and restore</summary>
+      <p class="hint">Your log is saved in this browser only. Copy it now and then and keep it somewhere safe; paste it back here to restore.</p>
+      <button class="ghost" id="copy">Copy my data</button>
+      <textarea id="imp" placeholder="Paste backup here"></textarea>
+      <button class="ghost" id="doImp">Restore from pasted backup</button>
+      <p class="hint" id="impMsg" aria-live="polite"></p>
+    </details>
+  </section>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" id="sheet">
+  <h2 id="shT">Log a walk</h2>
+  <div class="stepper">
+    <button id="m5" aria-label="Minus 5 minutes">−5</button>
+    <button id="m1" aria-label="Minus 1 minute">−</button>
+    <div class="mins"><input id="mins" type="number" inputmode="numeric" min="1" max="600" value="30" aria-label="Minutes"><small>minutes</small></div>
+    <button id="p1" aria-label="Plus 1 minute">+</button>
+    <button id="p5" aria-label="Plus 5 minutes">+5</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <p class="preview">≈ <b id="pv">2,475</b> steps</p>
+  <button class="save" id="save">Save walk</button>
+</div>
+
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="undo">Undo</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='indoor-steps-v1';
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const dayKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+let S={rate2:165,goal:10000,logs:[],locked:true};
+try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);if(p&&Array.isArray(p.logs))S=Object.assign(S,p)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const perMin=()=>S.rate2/2;
+
+const QUICK=[5,10,15,20,30,45,60];
+$('chips').innerHTML=QUICK.map(m=>`<button data-m="${m}">${m}</button>`).join('');
+
+function render(){
+  const tk=dayKey(Date.now());
+  const today=S.logs.filter(l=>dayKey(l.ts)===tk).sort((a,b)=>b.ts-a.ts);
+  const steps=today.reduce((s,l)=>s+l.steps,0), mins=today.reduce((s,l)=>s+l.mins,0);
+  $('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  $('tSteps').textContent=fmt(steps);
+  $('tGoal').textContent='of '+fmt(S.goal)+' steps';
+  $('tMin').textContent=fmt(mins);
+  const left=Math.max(0,S.goal-steps);
+  $('tLeft').textContent=fmt(left);
+  $('tLeftMin').textContent=fmt(Math.ceil(left/perMin()));
+  const pct=Math.min(1,steps/S.goal);
+  $('arc').style.strokeDashoffset=String(540.35*(1-pct));
+  const list=$('list');list.textContent='';
+  if(!today.length){const p=document.createElement('p');p.className='empty';p.textContent='No walks yet today. Tap Log walk when you finish one.';list.appendChild(p)}
+  for(const l of today){
+    const li=document.createElement('li');li.className='entry';
+    const t=document.createElement('span');t.className='t';t.textContent=new Date(l.ts).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    const w=document.createElement('span');w.className='w';
+    const b=document.createElement('b');b.textContent=fmt(l.steps)+' steps';
+    w.append(b,document.createTextNode(' · '+l.mins+' min'));
+    const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','Delete this walk');
+    x.addEventListener('click',()=>del(l.id));
+    li.append(t,w,x);list.appendChild(li);
+  }
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
+  const tot=days.map(d=>{const k=dayKey(d);return S.logs.filter(l=>dayKey(l.ts)===k).reduce((s,l)=>s+l.steps,0)});
+  const max=Math.max(S.goal,...tot);
+  $('week').innerHTML=days.map((d,i)=>`<div class="bar${i===6?' today':''}"><span class="d">${d.toLocaleDateString('en-GB',{weekday:'short'})}</span><span class="tr"><span class="fl" style="display:block;width:${(tot[i]/max*100).toFixed(1)}%"></span></span><span class="n">${fmt(tot[i])}</span></div>`).join('');
+  $('rate').value=S.rate2;$('rateOut').textContent=S.rate2;
+  $('rateHint').textContent=(perMin()%1?perMin().toFixed(1):perMin())+' steps per minute';
+  $('goal').value=S.goal;$('goalOut').textContent=fmt(S.goal);
+  const L=S.locked!==false;
+  $('rate').disabled=L;$('goal').disabled=L;
+  $('lock').setAttribute('aria-pressed',String(L));
+  $('lock').innerHTML=(L
+    ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Locked'
+    :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>Unlocked');
+  $('lock').setAttribute('aria-label',L?'Sliders locked, tap to unlock':'Sliders unlocked, tap to lock');
+  $('goalHint').textContent='About '+fmt(S.goal/perMin())+' minutes of walking at your pace';
+  updatePv();
+}
+
+function getMins(){let m=parseInt($('mins').value,10);if(!(m>0))m=0;return Math.min(600,m)}
+function setMins(m){$('mins').value=Math.max(1,Math.min(600,m));updatePv()}
+function updatePv(){
+  const m=getMins();$('pv').textContent=fmt(m*perMin());
+  for(const c of $('chips').children)c.classList.toggle('on',+c.dataset.m===m);
+}
+
+function openSheet(){document.body.classList.add('open');setTimeout(()=>$('save').focus(),260)}
+function closeSheet(){document.body.classList.remove('open');$('openLog').focus()}
+
+let last=null,tt=null;
+function toast(msg,undo){
+  $('tMsg').textContent=msg;last=undo;$('undo').style.display=undo?'':'none';
+  $('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),5000);
+}
+function del(id){
+  const i=S.logs.findIndex(l=>l.id===id);if(i<0)return;
+  const [gone]=S.logs.splice(i,1);save();render();
+  toast('Walk deleted',()=>{S.logs.push(gone);save();render()});
+}
+
+$('openLog').addEventListener('click',openSheet);
+$('scrim').addEventListener('click',closeSheet);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('open'))closeSheet()});
+$('m5').addEventListener('click',()=>setMins(getMins()-5));
+$('m1').addEventListener('click',()=>setMins(getMins()-1));
+$('p1').addEventListener('click',()=>setMins(getMins()+1));
+$('p5').addEventListener('click',()=>setMins(getMins()+5));
+$('mins').addEventListener('input',updatePv);
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMins(+b.dataset.m)});
+$('save').addEventListener('click',()=>{
+  const m=getMins();if(!m)return;
+  const entry={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),ts:Date.now(),mins:m,steps:Math.round(m*perMin())};
+  S.logs.push(entry);save();render();closeSheet();
+  toast(fmt(entry.steps)+' steps logged',()=>{S.logs=S.logs.filter(l=>l.id!==entry.id);save();render()});
+});
+$('undo').addEventListener('click',()=>{if(last){last();last=null}$('toast').classList.remove('show')});
+$('lock').addEventListener('click',()=>{S.locked=!(S.locked!==false);save();render()});
+$('rate').addEventListener('input',e=>{S.rate2=+e.target.value;save();render()});
+$('goal').addEventListener('input',e=>{S.goal=+e.target.value;save();render()});
+$('copy').addEventListener('click',async()=>{
+  const txt=JSON.stringify(S);
+  try{await navigator.clipboard.writeText(txt);$('impMsg').textContent='Copied. Paste it into a note to keep it safe.'}
+  catch(e){$('imp').value=txt;$('imp').select();$('impMsg').textContent='Copy was blocked, so your data is in the box above. Select it and copy by hand.'}
+});
+$('doImp').addEventListener('click',()=>{
+  try{
+    const p=JSON.parse($('imp').value);
+    if(!p||!Array.isArray(p.logs))throw 0;
+    const logs=p.logs.filter(l=>l&&typeof l.ts==='number'&&typeof l.steps==='number'&&typeof l.mins==='number').map(l=>({id:String(l.id||l.ts),ts:l.ts,mins:Math.round(l.mins),steps:Math.round(l.steps)}));
+    S={rate2:Math.min(300,Math.max(80,+p.rate2||165)),goal:Math.min(20000,Math.max(2000,+p.goal||10000)),logs,locked:true};
+    save();render();$('impMsg').textContent='Restored '+logs.length+' walks.';$('imp').value='';
+  }catch(e){$('impMsg').textContent="That doesn't look like a backup from this page."}
+});
+setInterval(render,60000);
+render();
+}
+</script>
+</body>
+</html>
