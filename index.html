@@ -80,7 +80,10 @@ li.entry:first-child{border-top:0}
 .ghost{height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font-weight:600}
 textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:14px/1.4 ui-monospace,monospace;padding:10px;margin:8px 0}
 details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
-.foot{text-align:center;margin:4px 0 0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.note{margin:8px 0 0;text-align:right;font-size:13px;line-height:1.35;color:var(--mute);flex:none}
+.note a{color:var(--acc);font-weight:700;display:inline-block;padding:4px 0}
+.warn{background:var(--acc2);border-radius:12px;padding:10px 12px;margin:2px 0 12px;font-size:14px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:14px;display:flex;gap:12px;align-items:center;transition:transform .2s;z-index:5}
 .toast.show{transform:translate(-50%,0)}
 .toast button{background:none;border:0;color:var(--acc);font-weight:800;cursor:pointer;min-height:36px}
@@ -89,8 +92,10 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 </head>
 <body>
 <div class="wrap" id="app">
-  <h1>Indoor steps</h1>
-  <p class="sub" id="today"></p>
+  <div class="top">
+    <div><h1>Indoor steps</h1><p class="sub" id="today"></p></div>
+    <p class="note">Saved only on<br>this device<br><a href="#backup" id="toBackup">Back up</a></p>
+  </div>
 
   <div class="dial" aria-label="Today's progress">
     <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" fill="none" stroke="var(--line)" stroke-width="16"/><circle id="arc" cx="100" cy="100" r="86" fill="none" stroke="var(--acc)" stroke-width="16" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35" style="transition:stroke-dashoffset .5s ease"/></svg>
@@ -126,16 +131,16 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
   </section>
 
   <section class="card">
-    <details>
+    <details id="backup">
       <summary>Backup and restore</summary>
-      <p class="hint">Your log is saved in this browser only. Copy it now and then and keep it somewhere safe; paste it back here to restore.</p>
+      <p class="warn"><b>Your log lives only in this browser.</b> Clearing your browsing data (cookies, site data) deletes it, and Safari can delete it if you don't open this page for about a week. Nothing is sent anywhere, so there's no other copy.</p>
+      <p class="hint">Copy your data now and then and keep it somewhere safe, like a note or an email to yourself. Paste it back here to restore it.</p>
       <button class="ghost" id="copy">Copy my data</button>
       <textarea id="imp" placeholder="Paste backup here"></textarea>
       <button class="ghost" id="doImp">Restore from pasted backup</button>
       <p class="hint" id="impMsg" aria-live="polite"></p>
     </details>
   </section>
-  <p class="hint foot">Your log stays on this device. Nothing is sent anywhere.</p>
 </div>
 
 <div class="scrim" id="scrim"></div>
@@ -266,6 +271,7 @@ $('save').addEventListener('click',()=>{
   toast(fmt(entry.steps)+' steps logged',()=>{S.logs=S.logs.filter(l=>l.id!==entry.id);save();render()});
 });
 $('undo').addEventListener('click',()=>{if(last){last();last=null}$('toast').classList.remove('show')});
+$('toBackup').addEventListener('click',e=>{e.preventDefault();$('backup').open=true;$('backup').scrollIntoView({behavior:'smooth',block:'start'});$('backup').querySelector('summary').focus({preventScroll:true})});
 $('lock').addEventListener('click',()=>{S.locked=!(S.locked!==false);save();render()});
 $('rate').addEventListener('input',e=>{S.rate2=+e.target.value;save();render()});
 $('goal').addEventListener('input',e=>{S.goal=+e.target.value;save();render()});
