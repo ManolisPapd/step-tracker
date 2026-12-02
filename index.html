@@ -90,7 +90,8 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .note{margin:8px 0 0;text-align:right;font-size:13px;line-height:1.35;color:var(--mute);flex:none}
 .note b{color:var(--ink)}.note a{color:var(--acc);font-weight:700;display:inline-block;padding:4px 0}
-.note .del{height:36px;padding:0 12px;margin-top:6px;font-size:13px;font-weight:700;white-space:nowrap}
+.note .del,.note .bkb{height:36px;min-width:100px;padding:0 12px;margin-top:6px;font-size:13px;font-weight:700;white-space:nowrap}
+.note a.bkb{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;text-decoration:none;color:light-dark(#0b7a6e,#4fd1c0);background:light-dark(#e4f4f1,#0f2421);border:1px solid light-dark(#9fd4ca,#2a5f57)}.bkb svg{width:15px;height:15px}
 .warn{background:var(--acc2);border-radius:12px;padding:10px 12px;margin:2px 0 12px;font-size:14px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:14px;display:flex;gap:12px;align-items:center;transition:transform .2s;z-index:11}
 .toast.show{transform:translate(-50%,0)}
@@ -114,7 +115,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 <div class="wrap" id="app">
   <div class="top">
     <div><h1>Indoor steps</h1><p class="sub" id="today"></p></div>
-    <p class="note">Saved only on<br>this device.<br><b>Nothing is<br>stored online.</b><br><a href="#backup" id="toBackup">Back up</a><br><button class="ghost del" id="wipeTop">Delete all</button></p>
+    <p class="note">Saved only on<br>this device.<br><b>Nothing is<br>stored online.</b><br><a href="#backup" id="toBackup" class="bkb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m-4.5-4.5L12 14l4.5-4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Back up</a><br><button class="ghost del" id="wipeTop">Delete all</button></p>
   </div>
 
   <div class="dial" aria-label="Today's progress">
