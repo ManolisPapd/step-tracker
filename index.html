@@ -118,6 +118,10 @@ body.peeking .wrap{padding-bottom:110px}
 .bk .ghost{border-color:light-dark(#9fd4ca,#2a5f57);background:var(--bg)}
 @media (min-width:900px){.wrap{max-width:1000px;padding:28px 32px 60px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.bk{grid-column:1/-1;justify-self:center;width:min(100%,600px)}}
 .priv{text-align:center;font-size:13px;margin:24px auto 0;max-width:460px}.priv a{color:var(--acc)}
+.priv button{background:none;border:0;padding:6px 4px;min-height:36px;color:var(--acc);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
+.gcbar{flex-wrap:wrap}.gcbar span{flex:1 1 260px}.gcbar .btns{display:flex;gap:8px;margin-left:auto}
+.gcbar .save,.gcbar .ghost{width:auto;height:44px;padding:0 16px;font-size:15px}
+body.gcing .wrap{padding-bottom:170px}.open .gcbar{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -186,7 +190,7 @@ body.peeking .wrap{padding-bottom:110px}
     </details>
   </section>
   </div>
-  <p class="hint priv">Privacy: your walks never leave this device. We count anonymous visits and countries with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>: no cookies, no IP addresses stored, nothing that identifies you.</p>
+  <p class="hint priv">Privacy: your walks never leave this device. We count anonymous visits and countries with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>: no cookies, no IP addresses stored, nothing that identifies you. <button id="gcTog"></button></p>
 </div>
 
 <div class="setup" id="setup" role="dialog" aria-modal="true" aria-labelledby="suT" hidden><div class="wrap">
@@ -217,6 +221,7 @@ body.peeking .wrap{padding-bottom:110px}
 </div></div>
 
 <div class="peekbar" id="peekBar" role="region" aria-label="Preview" hidden><span><b>Just a preview.</b><br>Set your pace to start tracking.</span><button class="save" id="peekBack">Set your pace</button></div>
+<div class="peekbar gcbar" id="gcBar" role="region" aria-label="Privacy" hidden><span><b>Your walks never leave this device.</b><br>We count visits anonymously with GoatCounter: page, browser, device, screen size and country. No cookies, no IP addresses, nothing personal.</span><div class="btns"><button class="ghost" id="gcNo">Don't count me</button><button class="save" id="gcOk">Got it</button></div></div>
 
 <div class="scrim" id="scrim"></div>
 <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" id="sheet">
@@ -246,6 +251,7 @@ const DEF=()=>({rate2:165,rmin:2,goal:10000,logs:[],locked:true,setup:false,pace
 let S=DEF(),peek=false,choice=false,paceOpen=false;
 try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);if(p&&Array.isArray(p.logs))S=Object.assign(S,{setup:true,paced:true},p)}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};// GoatCounter: st-gc = banner seen, skipgc='t' = its own opt-out
 const perMin=()=>S.rate2/S.rmin;
 const sv=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v};
 const setRmin=v=>{const pm=perMin();S.rmin=v;S.rate2=Math.min(300*v,Math.max(1,Math.round(pm*v)));save();render()};
@@ -312,6 +318,8 @@ function render(){
   const card=!S.setup&&!peek||paceOpen;
   $('setup').hidden=!card;if(card)$('setup').classList.remove('bye');$('choice').hidden=!choice;
   $('peekBar').hidden=!!S.setup||!peek||choice;document.body.classList.toggle('peeking',!S.setup&&peek);$('app').inert=!S.setup||paceOpen;
+  $('gcBar').hidden=!S.setup||paceOpen||!!ls('st-gc');document.body.classList.toggle('gcing',!$('gcBar').hidden);
+  $('gcTog').textContent=ls('skipgc')==='t'?'Count my visits again':'Don’t count my visits';
   $('suPeek').textContent=S.setup?'Not now':'Take a look around first';
   $('logMin').classList.toggle('off',!S.paced);$('needPace').hidden=!S.paced?!S.setup:true;
   $('suRateHint').textContent=$('rateHint').textContent;
@@ -391,6 +399,9 @@ $('chSteps').addEventListener('click',()=>{choice=false;peek=false;S.setup=true;
 $('chBack').addEventListener('click',()=>{choice=false;render();$('peekBack').focus()});
 $('peekBack').addEventListener('click',()=>{peek=false;render();$('suT').focus()});
 $('suGo').addEventListener('click',()=>{$('setup').classList.add('bye');S.setup=true;S.paced=true;paceOpen=false;save();setTimeout(()=>{render();$('logMin').focus()},250)});
+$('gcOk').addEventListener('click',()=>{ls('st-gc','1');render();$('logSt').focus()});
+$('gcNo').addEventListener('click',()=>{ls('st-gc','1');ls('skipgc','t');render();$('logSt').focus();toast('Your visits won’t be counted')});
+$('gcTog').addEventListener('click',()=>{const off=ls('skipgc')==='t';ls('skipgc',off?null:'t');render();toast(off?'Your visits will be counted':'Your visits won’t be counted')});
 $('copy').addEventListener('click',async()=>{
   const txt=JSON.stringify(S);
   try{await navigator.clipboard.writeText(txt);$('impMsg').textContent='Copied. Paste it into a note to keep it safe.'}
