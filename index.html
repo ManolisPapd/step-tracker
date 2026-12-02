@@ -28,9 +28,10 @@ h2{font-size:20px;font-stretch:112%;font-weight:800;margin:0 0 12px}
 .mid small{color:var(--mute);font-size:15px}
 .stats{display:flex;justify-content:center;gap:28px;margin:10px 0 18px;color:var(--mute);font-size:15px}
 .stats b{color:var(--ink);font-size:18px;display:block;text-align:center;font-variant-numeric:tabular-nums}
-.logbtn{display:grid;place-items:center;width:120px;height:120px;margin:0 auto 26px;border-radius:50%;border:0;background:var(--acc);color:#fff;font:800 18px/1.1 Archivo,sans-serif;font-stretch:112%;cursor:pointer;box-shadow:0 10px 24px -8px #ff5a1f99;transition:transform .15s}
+.logbtn{display:grid;place-items:center;width:116px;height:116px;margin:0;border-radius:50%;border:0;background:var(--acc);color:#fff;font:800 18px/1.1 Archivo,sans-serif;font-stretch:112%;cursor:pointer;box-shadow:0 10px 24px -8px #ff5a1f99;transition:transform .15s}
 .logbtn:active{transform:scale(.94)}
-.logbtn span{font-size:40px;line-height:.8;display:block}
+.logs{display:flex;justify-content:center;gap:24px;margin:0 auto 26px}
+.logbtn svg{width:30px;height:30px;display:block;margin:0 auto 6px}
 button,input{font:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .card{background:var(--card);border-radius:18px;padding:18px;margin-bottom:16px}
@@ -118,7 +119,10 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
     <div><b id="tLeftMin">0</b>min left</div>
   </div>
 
-  <button class="logbtn" id="openLog" aria-haspopup="dialog"><div><span>+</span>Log walk</div></button>
+  <div class="logs">
+    <button class="logbtn" id="logMin" aria-haspopup="dialog"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Log time</div></button>
+    <button class="logbtn" id="logSt" aria-haspopup="dialog"><div><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="8" cy="15" rx="3.4" ry="5.6"/><ellipse cx="16" cy="8.5" rx="3.4" ry="5.6"/></svg>Log steps</div></button>
+  </div>
 
   <div class="cols"><div class="col">
   <section class="card">
@@ -217,7 +221,7 @@ function render(){
   const pct=Math.min(1,steps/S.goal);
   $('arc').style.strokeDashoffset=String(540.35*(1-pct));
   const list=$('list');list.textContent='';
-  if(!today.length){const p=document.createElement('p');p.className='empty';p.textContent='No walks yet today. Tap Log walk when you finish one.';list.appendChild(p)}
+  if(!today.length){const p=document.createElement('p');p.className='empty';p.textContent='No walks yet today. Tap Log time or Log steps when you finish one.';list.appendChild(p)}
   for(const l of today){
     const li=document.createElement('li');li.className='entry';
     const t=document.createElement('span');t.className='t';t.textContent=new Date(l.ts).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
@@ -258,8 +262,9 @@ function updatePv(){
   for(const c of $('chips').children)c.classList.toggle('on',+c.dataset.m===m);
 }
 
-function openSheet(){document.body.classList.add('open');setTimeout(()=>$('save').focus(),260)}
-function closeSheet(){document.body.classList.remove('open');$('openLog').focus()}
+let opener=null;
+function openSheet(m){opener=$(m==='st'?'logSt':'logMin');setMode(m);document.body.classList.add('open');setTimeout(()=>$('save').focus(),260)}
+function closeSheet(){document.body.classList.remove('open');if(opener)opener.focus()}
 
 let last=null,tt=null;
 function toast(msg,undo){
@@ -272,7 +277,8 @@ function del(id){
   toast('Walk deleted',()=>{S.logs.push(gone);save();render()});
 }
 
-$('openLog').addEventListener('click',openSheet);
+$('logMin').addEventListener('click',()=>openSheet('min'));
+$('logSt').addEventListener('click',()=>openSheet('st'));
 $('scrim').addEventListener('click',closeSheet);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('open'))closeSheet()});
 $('m5').addEventListener('click',()=>setMins(getMins()-MODES[mode].b));

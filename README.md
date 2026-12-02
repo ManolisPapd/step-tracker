@@ -5,7 +5,7 @@ A tiny single-file web app for logging indoor walking when a watch doesn't count
 **Use it:** https://manolispapd.github.io/indoor-steps/
 
 - Set your pace once: how many steps you take in 2 minutes (slider, lockable).
-- Tap **Log walk** and pick the minutes, or switch to **Steps** to enter a step count by hand.
+- Tap **Log time** to pick the minutes (steps are worked out from your pace), or **Log steps** to enter a step count by hand.
 - Today's progress ring, today's walks (delete + undo), and the last 7 days.
 - Your log stays on your device (browser localStorage); nothing is sent anywhere. Clearing your browsing data (or Safari, after about a week without a visit) deletes it, so use **Backup and restore** now and then to copy it out; paste it back to restore.
 
