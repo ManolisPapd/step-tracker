@@ -38,7 +38,13 @@ label.row{display:flex;justify-content:space-between;align-items:baseline;gap:10
 label.row output{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hint{color:var(--mute);font-size:14px;margin:2px 0 10px}
 input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
-input[type=range]:disabled{opacity:.4;filter:grayscale(1);cursor:not-allowed}
+input[type=range]:disabled{opacity:.4;filter:grayscale(1);pointer-events:none}
+.sl{cursor:pointer}.sl:has(input:disabled){cursor:not-allowed}
+.lockhint{display:flex;gap:8px;align-items:center;margin:-4px 0 14px;padding:8px 12px;border-radius:12px;background:var(--bg);color:var(--mute);font-size:14px;transition:background .3s,color .3s}
+.lockhint b{color:var(--ink)}.lockhint svg{width:16px;height:16px;flex:none}
+.lockhint.flash{background:var(--acc2);color:var(--ink)}
+.lock.nudge{animation:nudge .45s ease}
+@keyframes nudge{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.head h2{margin:0}
 .lock{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer;white-space:nowrap}
 .lock[aria-pressed=false]{background:var(--acc2);border-color:var(--acc)}
@@ -92,7 +98,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .bki{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--tl);color:var(--bg);flex:none}.bki svg{width:20px;height:20px}
 .bk .ghost{border-color:light-dark(#9fd4ca,#2a5f57);background:var(--bg)}
 @media (min-width:900px){.wrap{max-width:1000px;padding:28px 32px 60px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.bk{grid-column:1/-1;justify-self:center;width:min(100%,600px)}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -128,12 +134,13 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 
   <section class="card">
     <div class="head"><h2>Your pace</h2><button class="lock" id="lock" aria-pressed="true"></button></div>
+    <p class="lockhint" id="lockHint" aria-live="polite"></p>
     <label class="row" for="rate">Steps in 2 minutes <output id="rateOut">165</output></label>
     <p class="hint" id="rateHint">82.5 steps per minute</p>
-    <input type="range" id="rate" min="80" max="300" step="1" value="165">
+    <div class="sl"><input type="range" id="rate" min="80" max="300" step="1" value="165"></div>
     <label class="row" for="goal" style="margin-top:10px">Daily goal <output id="goalOut">10,000</output></label>
     <p class="hint" id="goalHint"></p>
-    <input type="range" id="goal" min="2000" max="20000" step="500" value="10000">
+    <div class="sl"><input type="range" id="goal" min="2000" max="20000" step="500" value="10000"></div>
     <p class="hint">Changing your pace only affects walks you log from now on.</p>
   </section>
 
@@ -234,6 +241,9 @@ function render(){
   $('lock').innerHTML=(L
     ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Locked'
     :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>Unlocked');
+  $('lockHint').innerHTML=L
+    ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3v.01"/></svg><span>Locked so they don’t move by accident. Tap <b>Locked</b> to change them.</span>'
+    :'<span>Tap <b>Unlocked</b> when you’re done to lock them again.</span>';
   $('lock').setAttribute('aria-label',L?'Sliders locked, tap to unlock':'Sliders unlocked, tap to lock');
   $('goalHint').textContent='About '+fmt(S.goal/perMin())+' minutes of walking at your pace';
   updatePv();
@@ -281,6 +291,10 @@ $('save').addEventListener('click',()=>{
 });
 $('undo').addEventListener('click',()=>{if(last){last();last=null}$('toast').classList.remove('show')});
 $('toBackup').addEventListener('click',e=>{e.preventDefault();$('backup').open=true;$('backup').scrollIntoView({behavior:'smooth',block:'start'});$('backup').querySelector('summary').focus({preventScroll:true})});
+let nt;
+for(const w of document.querySelectorAll('.sl'))w.addEventListener('click',()=>{if(S.locked===false)return;
+  const b=$('lock'),h=$('lockHint');b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');h.classList.add('flash');
+  clearTimeout(nt);nt=setTimeout(()=>{b.classList.remove('nudge');h.classList.remove('flash')},1600)});
 $('lock').addEventListener('click',()=>{S.locked=!(S.locked!==false);save();render()});
 $('rate').addEventListener('input',e=>{S.rate2=+e.target.value;save();render()});
 $('goal').addEventListener('input',e=>{S.goal=+e.target.value;save();render()});
