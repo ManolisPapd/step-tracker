@@ -94,8 +94,11 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:14px;display:flex;gap:12px;align-items:center;transition:transform .2s;z-index:11}
 .toast.show{transform:translate(-50%,0)}
 .toast button{background:none;border:0;color:var(--acc);font-weight:800;cursor:pointer;min-height:36px}
-.setup{position:fixed;inset:0;z-index:10;background:var(--bg);overflow-y:auto}.setup .wrap{max-width:560px}
-.setup h1{margin-top:12px}.setup .card{margin:18px 0}
+.setup{position:fixed;inset:0;z-index:10;overflow-y:auto;display:grid;justify-items:center;padding:20px 14px;background:color-mix(in srgb,var(--bg) 55%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:fade .5s ease both;transition:opacity .25s}
+.setup[hidden]{display:none}.setup.bye{opacity:0}
+.setup .wrap{margin:auto 0;width:100%;max-width:520px;padding:22px 20px;background:var(--bg);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 60px -20px #000a;animation:rise .5s .1s ease both}
+.setup h1{margin-top:0;outline:0}.setup .card{margin:18px 0}
+@keyframes fade{from{opacity:0}}@keyframes rise{from{opacity:0;transform:translateY(18px)}}
 .wipe{margin-top:14px;padding-top:14px;border-top:1px solid light-dark(#b9e2da,#1d4a43)}
 .bk .del{color:light-dark(#c62828,#ff6b6b);border-color:currentColor}.bk .del.arm{background:light-dark(#c62828,#e53935);border-color:transparent;color:#fff}
 .bk{--tl:light-dark(#0b7a6e,#4fd1c0);background:light-dark(#e4f4f1,#0f2421);border:1px solid light-dark(#b9e2da,#1d4a43)}
@@ -170,7 +173,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 </div>
 
 <div class="setup" id="setup" role="dialog" aria-modal="true" aria-labelledby="suT" hidden><div class="wrap">
-  <h1 id="suT">Set your pace</h1>
+  <h1 id="suT" tabindex="-1">Set your pace</h1>
   <p class="sub">One step before your first walk. Indoor Steps turns your walking minutes into steps using your pace, so set it to match how you walk.</p>
   <section class="card">
     <label class="row" for="suRate">Steps in 2 minutes <output id="suRateOut">165</output></label>
@@ -272,7 +275,7 @@ function render(){
     :'<span>Tap <b>Unlocked</b> when you’re done to lock them again.</span>';
   $('lock').setAttribute('aria-label',L?'Sliders locked, tap to unlock':'Sliders unlocked, tap to lock');
   $('goalHint').textContent='About '+fmt(S.goal/perMin())+' minutes of walking at your pace';
-  $('setup').hidden=!!S.setup;$('app').inert=!S.setup;
+  $('setup').hidden=!!S.setup;if(!S.setup)$('setup').classList.remove('bye');$('app').inert=!S.setup;
   $('suRate').value=S.rate2;$('suRateOut').textContent=S.rate2;$('suRateHint').textContent=$('rateHint').textContent;
   $('suGoal').value=S.goal;$('suGoalOut').textContent=fmt(S.goal);$('suGoalHint').textContent=$('goalHint').textContent;
   updatePv();
@@ -331,7 +334,7 @@ $('rate').addEventListener('input',e=>{S.rate2=+e.target.value;save();render()})
 $('goal').addEventListener('input',e=>{S.goal=+e.target.value;save();render()});
 $('suRate').addEventListener('input',e=>{S.rate2=+e.target.value;save();render()});
 $('suGoal').addEventListener('input',e=>{S.goal=+e.target.value;save();render()});
-$('suGo').addEventListener('click',()=>{S.setup=true;save();render();$('logMin').focus()});
+$('suGo').addEventListener('click',()=>{$('setup').classList.add('bye');S.setup=true;save();setTimeout(()=>{render();$('logMin').focus()},250)});
 $('copy').addEventListener('click',async()=>{
   const txt=JSON.stringify(S);
   try{await navigator.clipboard.writeText(txt);$('impMsg').textContent='Copied. Paste it into a note to keep it safe.'}
@@ -350,11 +353,11 @@ let wt;const disarm=()=>{clearTimeout(wt);$('wipe').classList.remove('arm');$('w
 $('wipe').addEventListener('click',()=>{
   if(!$('wipe').classList.contains('arm')){$('wipe').classList.add('arm');$('wipe').textContent='Tap again to delete everything';wt=setTimeout(disarm,6000);return}
   disarm();const old=S;S=DEF();try{localStorage.removeItem(KEY)}catch(e){}
-  $('backup').open=false;$('impMsg').textContent='';render();$('suRate').focus();
+  $('backup').open=false;$('impMsg').textContent='';render();$('suT').focus();
   toast('All data deleted',()=>{S=old;save();render()});
 });
 setInterval(render,60000);
-setMode('min');render();if(!S.setup)$('suRate').focus();
+setMode('min');render();if(!S.setup)$('suT').focus();
 }
 </script>
 </body>
