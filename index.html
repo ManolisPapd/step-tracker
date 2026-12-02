@@ -30,6 +30,9 @@ h2{font-size:20px;font-stretch:112%;font-weight:800;margin:0 0 12px}
 .stats b{color:var(--ink);font-size:18px;display:block;text-align:center;font-variant-numeric:tabular-nums}
 .logbtn{display:grid;place-items:center;width:116px;height:116px;margin:0;border-radius:50%;border:0;background:var(--acc);color:#fff;font:800 18px/1.1 Archivo,sans-serif;font-stretch:112%;cursor:pointer;box-shadow:0 10px 24px -8px #ff5a1f99;transition:transform .15s}
 .logbtn:active{transform:scale(.94)}
+.logbtn.off{background:var(--line);color:var(--mute);box-shadow:none}
+.needpace{text-align:center;color:var(--mute);font-size:14px;margin:-14px 0 22px}.needpace button{border:0;background:none;color:var(--acc);font-weight:700;cursor:pointer;min-height:40px;padding:0 4px}
+#choice .wrap{max-width:420px}#choice h2{outline:0}#choice .ghost{width:100%;height:52px;margin-top:10px}
 .logs{display:flex;justify-content:center;gap:24px;margin:0 auto 26px}
 .logbtn svg{width:30px;height:30px;display:block;margin:0 auto 6px}
 button,input{font:inherit}
@@ -137,6 +140,7 @@ body.peeking .wrap{padding-bottom:110px}
     <button class="logbtn" id="logMin" aria-haspopup="dialog"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Log time</div></button>
     <button class="logbtn" id="logSt" aria-haspopup="dialog"><div><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="8" cy="15" rx="3.4" ry="5.6"/><ellipse cx="16" cy="8.5" rx="3.4" ry="5.6"/></svg>Log steps</div></button>
   </div>
+  <p class="needpace" id="needPace" hidden>Log time needs your pace. <button id="npGo">Set your pace</button></p>
 
   <div class="cols"><div class="col">
   <section class="card">
@@ -184,7 +188,7 @@ body.peeking .wrap{padding-bottom:110px}
 
 <div class="setup" id="setup" role="dialog" aria-modal="true" aria-labelledby="suT" hidden><div class="wrap">
   <h1 id="suT" tabindex="-1">Set your pace</h1>
-  <p class="sub">One step before your first walk. Step Tracker turns your walking minutes into steps using your pace, so set it to match how you walk.</p>
+  <p class="sub">Log time turns your walking minutes into steps using your pace, so set it to match how you walk.</p>
   <section class="card">
     <label class="row" for="suRmin">Minutes you counted <output id="suRminOut">2</output></label>
     <p class="hint">Walk at your usual pace for a few minutes and count your steps. Set how long you walked here, then the steps you counted below.</p>
@@ -199,6 +203,14 @@ body.peeking .wrap{padding-bottom:110px}
   <button class="save" id="suGo">Start tracking</button>
   <p class="hint" style="text-align:center;margin-top:10px">You can change these later.</p>
   <button class="peek" id="suPeek">Take a look around first</button>
+</div></div>
+
+<div class="setup" id="choice" role="dialog" aria-modal="true" aria-labelledby="chT" hidden><div class="wrap">
+  <h2 id="chT" tabindex="-1">How do you want to start?</h2>
+  <p class="sub">Log time turns minutes into steps, so it needs your walking pace. Or start by logging steps you counted yourself, and set your pace later.</p>
+  <button class="save" id="chPace">Set my pace</button>
+  <button class="ghost" id="chSteps">Just log steps for now</button>
+  <button class="peek" id="chBack">Keep looking</button>
 </div></div>
 
 <div class="peekbar" id="peekBar" role="region" aria-label="Preview" hidden><span><b>Just a preview.</b><br>Set your pace to start tracking.</span><button class="save" id="peekBack">Set your pace</button></div>
@@ -227,9 +239,9 @@ const $=id=>document.getElementById(id);
 const KEY='indoor-steps-v1';// old name, keep: renaming loses saved data
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 const dayKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
-const DEF=()=>({rate2:165,rmin:2,goal:10000,logs:[],locked:true,setup:false});
-let S=DEF(),peek=false;
-try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);if(p&&Array.isArray(p.logs))S=Object.assign(S,{setup:true},p)}}catch(e){}
+const DEF=()=>({rate2:165,rmin:2,goal:10000,logs:[],locked:true,setup:false,paced:false});
+let S=DEF(),peek=false,choice=false,paceOpen=false;
+try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);if(p&&Array.isArray(p.logs))S=Object.assign(S,{setup:true,paced:true},p)}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const perMin=()=>S.rate2/S.rmin;
 const setRmin=v=>{const pm=perMin();S.rmin=v;S.rate2=Math.min(150*v,Math.max(40*v,Math.round(pm*v)));save();render()};
@@ -259,7 +271,7 @@ function render(){
   $('tMin').textContent=fmt(mins);
   const left=Math.max(0,S.goal-steps);
   $('tLeft').textContent=fmt(left);
-  $('tLeftMin').textContent=fmt(Math.ceil(left/perMin()));
+  $('tLeftMin').textContent=S.paced?fmt(Math.ceil(left/perMin())):'–';
   const pct=Math.min(1,steps/S.goal);
   $('arc').style.strokeDashoffset=String(540.35*(1-pct));
   const list=$('list');list.textContent='';
@@ -292,8 +304,12 @@ function render(){
     ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3v.01"/></svg><span>Locked so they don’t move by accident. Tap <b>Locked</b> to change them.</span>'
     :'<span>Tap <b>Unlocked</b> when you’re done to lock them again.</span>';
   $('lock').setAttribute('aria-label',L?'Sliders locked, tap to unlock':'Sliders unlocked, tap to lock');
-  $('goalHint').textContent='About '+fmt(S.goal/perMin())+' minutes of walking at your pace';
-  $('setup').hidden=!!S.setup||peek;$('peekBar').hidden=!!S.setup||!peek;document.body.classList.toggle('peeking',!S.setup&&peek);if(!S.setup)$('setup').classList.remove('bye');$('app').inert=!S.setup;
+  $('goalHint').textContent=S.paced?'About '+fmt(S.goal/perMin())+' minutes of walking at your pace':'Set your pace to see how long that takes';
+  const card=!S.setup&&!peek||paceOpen;
+  $('setup').hidden=!card;if(card)$('setup').classList.remove('bye');$('choice').hidden=!choice;
+  $('peekBar').hidden=!!S.setup||!peek||choice;document.body.classList.toggle('peeking',!S.setup&&peek);$('app').inert=!S.setup||paceOpen;
+  $('suPeek').textContent=S.setup?'Not now':'Take a look around first';
+  $('logMin').classList.toggle('off',!S.paced);$('needPace').hidden=!S.paced?!S.setup:true;
   $('suRateHint').textContent=$('rateHint').textContent;
   $('suGoal').value=S.goal;$('suGoalOut').textContent=fmt(S.goal);$('suGoalHint').textContent=$('goalHint').textContent;
   updatePv();
@@ -309,7 +325,7 @@ function updatePv(){
 }
 
 let opener=null;
-function openSheet(m){opener=$(m==='st'?'logSt':'logMin');setMode(m);document.body.classList.add('open');setTimeout(()=>$('save').focus(),260)}
+function openSheet(m){opener=$(m==='st'?'logSt':'logMin');setMode(m);$('modeMin').parentNode.style.display=S.paced?'':'none';document.body.classList.add('open');setTimeout(()=>$('save').focus(),260)}
 function closeSheet(){document.body.classList.remove('open');if(opener)opener.focus()}
 
 let last=null,tt=null;
@@ -323,7 +339,9 @@ function del(id){
   toast('Walk deleted',()=>{S.logs.push(gone);save();render()});
 }
 
-$('logMin').addEventListener('click',()=>openSheet('min'));
+const openPace=()=>{paceOpen=true;render();$('suT').focus()};
+$('logMin').addEventListener('click',()=>S.paced?openSheet('min'):openPace());
+$('npGo').addEventListener('click',openPace);
 $('logSt').addEventListener('click',()=>openSheet('st'));
 $('scrim').addEventListener('click',closeSheet);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('open'))closeSheet()});
@@ -347,16 +365,20 @@ let nt;
 for(const w of document.querySelectorAll('.sl'))w.addEventListener('click',()=>{if(S.locked===false)return;
   const b=$('lock'),h=$('lockHint');b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');h.classList.add('flash');
   clearTimeout(nt);nt=setTimeout(()=>{b.classList.remove('nudge');h.classList.remove('flash')},1600)});
-$('lock').addEventListener('click',()=>{S.locked=!(S.locked!==false);save();render()});
-$('rmin').addEventListener('input',e=>setRmin(+e.target.value));
+$('lock').addEventListener('click',()=>{S.locked=!(S.locked!==false);if(!S.locked)S.paced=true;save();render()});
+$('rmin').addEventListener('input',e=>{S.paced=true;setRmin(+e.target.value)});
 $('suRmin').addEventListener('input',e=>setRmin(+e.target.value));
-$('rate').addEventListener('input',e=>{S.rate2=+e.target.value;save();render()});
+$('rate').addEventListener('input',e=>{S.rate2=+e.target.value;S.paced=true;save();render()});
 $('goal').addEventListener('input',e=>{S.goal=+e.target.value;save();render()});
 $('suRate').addEventListener('input',e=>{S.rate2=+e.target.value;save();render()});
 $('suGoal').addEventListener('input',e=>{S.goal=+e.target.value;save();render()});
-$('suPeek').addEventListener('click',()=>{peek=true;render();$('peekBack').focus()});
+$('suPeek').addEventListener('click',()=>{if(S.setup){paceOpen=false;render();$('logSt').focus()}else{peek=true;render();$('peekBack').focus()}});
+document.addEventListener('click',e=>{if(peek&&!S.setup&&!choice&&!e.target.closest('#setup,#peekBar,#choice')){choice=true;render();$('chT').focus()}});
+$('chPace').addEventListener('click',()=>{choice=false;peek=false;render();$('suT').focus()});
+$('chSteps').addEventListener('click',()=>{choice=false;peek=false;S.setup=true;S.paced=false;save();render();window.scrollTo(0,0);$('logSt').focus()});
+$('chBack').addEventListener('click',()=>{choice=false;render();$('peekBack').focus()});
 $('peekBack').addEventListener('click',()=>{peek=false;render();$('suT').focus()});
-$('suGo').addEventListener('click',()=>{$('setup').classList.add('bye');S.setup=true;save();setTimeout(()=>{render();$('logMin').focus()},250)});
+$('suGo').addEventListener('click',()=>{$('setup').classList.add('bye');S.setup=true;S.paced=true;paceOpen=false;save();setTimeout(()=>{render();$('logMin').focus()},250)});
 $('copy').addEventListener('click',async()=>{
   const txt=JSON.stringify(S);
   try{await navigator.clipboard.writeText(txt);$('impMsg').textContent='Copied. Paste it into a note to keep it safe.'}
@@ -368,7 +390,7 @@ $('doImp').addEventListener('click',()=>{
     if(!p||!Array.isArray(p.logs))throw 0;
     const logs=p.logs.filter(l=>l&&typeof l.ts==='number'&&typeof l.steps==='number'&&typeof l.mins==='number').map(l=>({id:String(l.id||l.ts),ts:l.ts,mins:Math.round(l.mins),steps:Math.round(l.steps),...(l.manual?{manual:true}:{})}));
     const rm=Math.min(10,Math.max(1,Math.round(+p.rmin||2)));
-    S={rmin:rm,rate2:Math.min(150*rm,Math.max(40*rm,Math.round(+p.rate2||82.5*rm))),goal:Math.min(20000,Math.max(2000,+p.goal||10000)),logs,locked:true,setup:true};
+    S={rmin:rm,rate2:Math.min(150*rm,Math.max(40*rm,Math.round(+p.rate2||82.5*rm))),goal:Math.min(20000,Math.max(2000,+p.goal||10000)),logs,locked:true,setup:true,paced:p.paced!==false};
     save();render();$('impMsg').textContent='Restored '+logs.length+' walks.';$('imp').value='';
   }catch(e){$('impMsg').textContent="That doesn't look like a backup from this page."}
 });
@@ -376,7 +398,7 @@ const wipes=[[$('wipe'),'Delete all data','Tap again to delete everything'],[$('
 let wt;const disarm=()=>{clearTimeout(wt);for(const[b,t]of wipes){b.classList.remove('arm');b.textContent=t}};
 for(const[b,,a]of wipes)b.addEventListener('click',()=>{
   if(!b.classList.contains('arm')){disarm();b.classList.add('arm');b.textContent=a;wt=setTimeout(disarm,6000);return}
-  disarm();const old=S;S=DEF();peek=false;window.scrollTo(0,0);try{localStorage.removeItem(KEY)}catch(e){}
+  disarm();const old=S;S=DEF();peek=choice=paceOpen=false;window.scrollTo(0,0);try{localStorage.removeItem(KEY)}catch(e){}
   $('backup').open=false;$('impMsg').textContent='';render();$('suT').focus();
   toast('All data deleted',()=>{S=old;save();render()});
 });
