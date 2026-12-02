@@ -365,7 +365,7 @@ let nt;
 for(const w of document.querySelectorAll('.sl'))w.addEventListener('click',()=>{if(S.locked===false)return;
   const b=$('lock'),h=$('lockHint');b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');h.classList.add('flash');
   clearTimeout(nt);nt=setTimeout(()=>{b.classList.remove('nudge');h.classList.remove('flash')},1600)});
-$('lock').addEventListener('click',()=>{S.locked=!(S.locked!==false);save();render()});
+$('lock').addEventListener('click',()=>{S.locked=!(S.locked!==false);if(!S.locked)S.paced=true;save();render()});
 $('rmin').addEventListener('input',e=>{S.paced=true;setRmin(+e.target.value)});
 $('suRmin').addEventListener('input',e=>setRmin(+e.target.value));
 $('rate').addEventListener('input',e=>{S.rate2=+e.target.value;S.paced=true;save();render()});
