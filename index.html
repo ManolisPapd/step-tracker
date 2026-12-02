@@ -148,7 +148,10 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
   <section class="card">
     <div class="head"><h2>Your pace</h2><button class="lock" id="lock" aria-pressed="true"></button></div>
     <p class="lockhint" id="lockHint" aria-live="polite"></p>
-    <label class="row" for="rate">Steps in 2 minutes <output id="rateOut">165</output></label>
+    <label class="row" for="rmin">Minutes you counted <output id="rminOut">2</output></label>
+    <p class="hint">How long you walked while counting your steps.</p>
+    <div class="sl"><input type="range" id="rmin" min="1" max="10" step="1" value="2"></div>
+    <label class="row" for="rate" style="margin-top:10px"><span id="rateLbl">Steps in 2 minutes</span> <output id="rateOut">165</output></label>
     <p class="hint" id="rateHint">82.5 steps per minute</p>
     <div class="sl"><input type="range" id="rate" min="80" max="300" step="1" value="165"></div>
     <label class="row" for="goal" style="margin-top:10px">Daily goal <output id="goalOut">10,000</output></label>
@@ -178,15 +181,18 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
   <h1 id="suT" tabindex="-1">Set your pace</h1>
   <p class="sub">One step before your first walk. Indoor Steps turns your walking minutes into steps using your pace, so set it to match how you walk.</p>
   <section class="card">
-    <label class="row" for="suRate">Steps in 2 minutes <output id="suRateOut">165</output></label>
-    <p class="hint"><span id="suRateHint"></span>. Not sure? Walk at your usual indoor pace for 2 minutes and count your steps.</p>
+    <label class="row" for="suRmin">Minutes you counted <output id="suRminOut">2</output></label>
+    <p class="hint">Walk at your usual indoor pace for a few minutes and count your steps. Set how long you walked here, then the steps you counted below.</p>
+    <input type="range" id="suRmin" min="1" max="10" step="1" value="2">
+    <label class="row" for="suRate" style="margin-top:10px"><span id="suRateLbl">Steps in 2 minutes</span> <output id="suRateOut">165</output></label>
+    <p class="hint" id="suRateHint"></p>
     <input type="range" id="suRate" min="80" max="300" step="1" value="165">
     <label class="row" for="suGoal" style="margin-top:10px">Daily goal <output id="suGoalOut">10,000</output></label>
     <p class="hint" id="suGoalHint"></p>
     <input type="range" id="suGoal" min="2000" max="20000" step="500" value="10000">
   </section>
   <button class="save" id="suGo">Start walking</button>
-  <p class="hint" style="text-align:center;margin-top:10px">You can change both later under Your pace.</p>
+  <p class="hint" style="text-align:center;margin-top:10px">You can change these later under Your pace.</p>
 </div></div>
 
 <div class="scrim" id="scrim"></div>
@@ -213,11 +219,12 @@ const $=id=>document.getElementById(id);
 const KEY='indoor-steps-v1';
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 const dayKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
-const DEF=()=>({rate2:165,goal:10000,logs:[],locked:true,setup:false});
+const DEF=()=>({rate2:165,rmin:2,goal:10000,logs:[],locked:true,setup:false});
 let S=DEF();
 try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);if(p&&Array.isArray(p.logs))S=Object.assign(S,{setup:true},p)}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const perMin=()=>S.rate2/2;
+const perMin=()=>S.rate2/S.rmin;
+const setRmin=v=>{const pm=perMin();S.rmin=v;S.rate2=Math.min(150*v,Math.max(40*v,Math.round(pm*v)));save();render()};
 
 const MODES={min:{max:600,s:1,b:5,quick:[5,10,15,20,30,45,60],unit:'minutes',one:'minute'},
   st:{max:100000,s:100,b:1000,quick:[500,1000,2000,3000,5000],unit:'steps',one:'steps'}};
@@ -263,11 +270,12 @@ function render(){
   const tot=days.map(d=>{const k=dayKey(d);return S.logs.filter(l=>dayKey(l.ts)===k).reduce((s,l)=>s+l.steps,0)});
   const max=Math.max(S.goal,...tot);
   $('week').innerHTML=days.map((d,i)=>`<div class="bar${i===6?' today':''}"><span class="d">${d.toLocaleDateString('en-GB',{weekday:'short'})}</span><span class="tr"><span class="fl" style="display:block;width:${(tot[i]/max*100).toFixed(1)}%"></span></span><span class="n">${fmt(tot[i])}</span></div>`).join('');
-  $('rate').value=S.rate2;$('rateOut').textContent=S.rate2;
+  const lbl='Steps in '+S.rmin+' minute'+(S.rmin>1?'s':'');
+  for(const[r,m]of[['rate','rmin'],['suRate','suRmin']]){$(r).min=40*S.rmin;$(r).max=150*S.rmin;$(r).value=S.rate2;$(r+'Out').textContent=fmt(S.rate2);$(r+'Lbl').textContent=lbl;$(m).value=S.rmin;$(m+'Out').textContent=S.rmin}
   $('rateHint').textContent=(perMin()%1?perMin().toFixed(1):perMin())+' steps per minute';
   $('goal').value=S.goal;$('goalOut').textContent=fmt(S.goal);
   const L=S.locked!==false;
-  $('rate').disabled=L;$('goal').disabled=L;
+  $('rate').disabled=L;$('rmin').disabled=L;$('goal').disabled=L;
   $('lock').setAttribute('aria-pressed',String(L));
   $('lock').innerHTML=(L
     ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Locked'
@@ -278,7 +286,7 @@ function render(){
   $('lock').setAttribute('aria-label',L?'Sliders locked, tap to unlock':'Sliders unlocked, tap to lock');
   $('goalHint').textContent='About '+fmt(S.goal/perMin())+' minutes of walking at your pace';
   $('setup').hidden=!!S.setup;if(!S.setup)$('setup').classList.remove('bye');$('app').inert=!S.setup;
-  $('suRate').value=S.rate2;$('suRateOut').textContent=S.rate2;$('suRateHint').textContent=$('rateHint').textContent;
+  $('suRateHint').textContent=$('rateHint').textContent;
   $('suGoal').value=S.goal;$('suGoalOut').textContent=fmt(S.goal);$('suGoalHint').textContent=$('goalHint').textContent;
   updatePv();
 }
@@ -332,6 +340,8 @@ for(const w of document.querySelectorAll('.sl'))w.addEventListener('click',()=>{
   const b=$('lock'),h=$('lockHint');b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');h.classList.add('flash');
   clearTimeout(nt);nt=setTimeout(()=>{b.classList.remove('nudge');h.classList.remove('flash')},1600)});
 $('lock').addEventListener('click',()=>{S.locked=!(S.locked!==false);save();render()});
+$('rmin').addEventListener('input',e=>setRmin(+e.target.value));
+$('suRmin').addEventListener('input',e=>setRmin(+e.target.value));
 $('rate').addEventListener('input',e=>{S.rate2=+e.target.value;save();render()});
 $('goal').addEventListener('input',e=>{S.goal=+e.target.value;save();render()});
 $('suRate').addEventListener('input',e=>{S.rate2=+e.target.value;save();render()});
@@ -347,7 +357,8 @@ $('doImp').addEventListener('click',()=>{
     const p=JSON.parse($('imp').value);
     if(!p||!Array.isArray(p.logs))throw 0;
     const logs=p.logs.filter(l=>l&&typeof l.ts==='number'&&typeof l.steps==='number'&&typeof l.mins==='number').map(l=>({id:String(l.id||l.ts),ts:l.ts,mins:Math.round(l.mins),steps:Math.round(l.steps),...(l.manual?{manual:true}:{})}));
-    S={rate2:Math.min(300,Math.max(80,+p.rate2||165)),goal:Math.min(20000,Math.max(2000,+p.goal||10000)),logs,locked:true,setup:true};
+    const rm=Math.min(10,Math.max(1,Math.round(+p.rmin||2)));
+    S={rmin:rm,rate2:Math.min(150*rm,Math.max(40*rm,Math.round(+p.rate2||82.5*rm))),goal:Math.min(20000,Math.max(2000,+p.goal||10000)),logs,locked:true,setup:true};
     save();render();$('impMsg').textContent='Restored '+logs.length+' walks.';$('imp').value='';
   }catch(e){$('impMsg').textContent="That doesn't look like a backup from this page."}
 });
