@@ -38,7 +38,13 @@ label.row{display:flex;justify-content:space-between;align-items:baseline;gap:10
 label.row output{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hint{color:var(--mute);font-size:14px;margin:2px 0 10px}
 input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
-input[type=range]:disabled{opacity:.4;filter:grayscale(1);cursor:not-allowed}
+input[type=range]:disabled{opacity:.4;filter:grayscale(1);pointer-events:none}
+.sl{cursor:pointer}.sl:has(input:disabled){cursor:not-allowed}
+.lockhint{display:flex;gap:8px;align-items:center;margin:-4px 0 14px;padding:8px 12px;border-radius:12px;background:var(--bg);color:var(--mute);font-size:14px;transition:background .3s,color .3s}
+.lockhint b{color:var(--ink)}.lockhint svg{width:16px;height:16px;flex:none}
+.lockhint.flash{background:var(--acc2);color:var(--ink)}
+.lock.nudge{animation:nudge .45s ease}
+@keyframes nudge{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.head h2{margin:0}
 .lock{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer;white-space:nowrap}
 .lock[aria-pressed=false]{background:var(--acc2);border-color:var(--acc)}
@@ -87,7 +93,12 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:14px;display:flex;gap:12px;align-items:center;transition:transform .2s;z-index:5}
 .toast.show{transform:translate(-50%,0)}
 .toast button{background:none;border:0;color:var(--acc);font-weight:800;cursor:pointer;min-height:36px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.bk{--tl:light-dark(#0b7a6e,#4fd1c0);background:light-dark(#e4f4f1,#0f2421);border:1px solid light-dark(#b9e2da,#1d4a43)}
+.bk summary{gap:10px;color:var(--tl)}
+.bki{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--tl);color:var(--bg);flex:none}.bki svg{width:20px;height:20px}
+.bk .ghost{border-color:light-dark(#9fd4ca,#2a5f57);background:var(--bg)}
+@media (min-width:900px){.wrap{max-width:1000px;padding:28px 32px 60px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.bk{grid-column:1/-1;justify-self:center;width:min(100%,600px)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -109,6 +120,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 
   <button class="logbtn" id="openLog" aria-haspopup="dialog"><div><span>+</span>Log walk</div></button>
 
+  <div class="cols"><div class="col">
   <section class="card">
     <h2>Today's walks</h2>
     <ul id="list"></ul>
@@ -118,21 +130,24 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
     <h2>Last 7 days</h2>
     <div class="bars" id="week"></div>
   </section>
+  </div><div class="col">
 
   <section class="card">
     <div class="head"><h2>Your pace</h2><button class="lock" id="lock" aria-pressed="true"></button></div>
+    <p class="lockhint" id="lockHint" aria-live="polite"></p>
     <label class="row" for="rate">Steps in 2 minutes <output id="rateOut">165</output></label>
     <p class="hint" id="rateHint">82.5 steps per minute</p>
-    <input type="range" id="rate" min="80" max="300" step="1" value="165">
+    <div class="sl"><input type="range" id="rate" min="80" max="300" step="1" value="165"></div>
     <label class="row" for="goal" style="margin-top:10px">Daily goal <output id="goalOut">10,000</output></label>
     <p class="hint" id="goalHint"></p>
-    <input type="range" id="goal" min="2000" max="20000" step="500" value="10000">
+    <div class="sl"><input type="range" id="goal" min="2000" max="20000" step="500" value="10000"></div>
     <p class="hint">Changing your pace only affects walks you log from now on.</p>
   </section>
 
-  <section class="card">
+  </div>
+  <section class="card bk">
     <details id="backup">
-      <summary>Backup and restore</summary>
+      <summary><span class="bki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m-4.5-4.5L12 14l4.5-4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span>Backup and restore</summary>
       <p class="warn"><b>Your log lives only in this browser.</b> There's no account and <b>nothing is stored online or sent anywhere</b>, so <b>there's no other copy</b>. <b>Clearing your browsing data</b> (cookies, site data) deletes it, and Safari can too if you don't open this page for about a week.</p>
       <p class="hint"><b>Copy your data now and then</b> and keep it somewhere safe, like a note or an email to yourself. Paste it back here to restore it.</p>
       <button class="ghost" id="copy">Copy my data</button>
@@ -141,6 +156,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
       <p class="hint" id="impMsg" aria-live="polite"></p>
     </details>
   </section>
+  </div>
 </div>
 
 <div class="scrim" id="scrim"></div>
@@ -191,7 +207,7 @@ function render(){
   const tk=dayKey(Date.now());
   const today=S.logs.filter(l=>dayKey(l.ts)===tk).sort((a,b)=>b.ts-a.ts);
   const steps=today.reduce((s,l)=>s+l.steps,0), mins=today.reduce((s,l)=>s+l.mins,0);
-  $('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  const now=new Date();$('today').innerHTML=now.toLocaleDateString('en-GB',{weekday:'long'})+', <span style="white-space:nowrap">'+now.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'</span>';
   $('tSteps').textContent=fmt(steps);
   $('tGoal').textContent='of '+fmt(S.goal)+' steps';
   $('tMin').textContent=fmt(mins);
@@ -225,6 +241,9 @@ function render(){
   $('lock').innerHTML=(L
     ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Locked'
     :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>Unlocked');
+  $('lockHint').innerHTML=L
+    ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3v.01"/></svg><span>Locked so they don’t move by accident. Tap <b>Locked</b> to change them.</span>'
+    :'<span>Tap <b>Unlocked</b> when you’re done to lock them again.</span>';
   $('lock').setAttribute('aria-label',L?'Sliders locked, tap to unlock':'Sliders unlocked, tap to lock');
   $('goalHint').textContent='About '+fmt(S.goal/perMin())+' minutes of walking at your pace';
   updatePv();
@@ -272,6 +291,10 @@ $('save').addEventListener('click',()=>{
 });
 $('undo').addEventListener('click',()=>{if(last){last();last=null}$('toast').classList.remove('show')});
 $('toBackup').addEventListener('click',e=>{e.preventDefault();$('backup').open=true;$('backup').scrollIntoView({behavior:'smooth',block:'start'});$('backup').querySelector('summary').focus({preventScroll:true})});
+let nt;
+for(const w of document.querySelectorAll('.sl'))w.addEventListener('click',()=>{if(S.locked===false)return;
+  const b=$('lock'),h=$('lockHint');b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');h.classList.add('flash');
+  clearTimeout(nt);nt=setTimeout(()=>{b.classList.remove('nudge');h.classList.remove('flash')},1600)});
 $('lock').addEventListener('click',()=>{S.locked=!(S.locked!==false);save();render()});
 $('rate').addEventListener('input',e=>{S.rate2=+e.target.value;save();render()});
 $('goal').addEventListener('input',e=>{S.goal=+e.target.value;save();render()});
