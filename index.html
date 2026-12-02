@@ -90,10 +90,19 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .note{margin:8px 0 0;text-align:right;font-size:13px;line-height:1.35;color:var(--mute);flex:none}
 .note b{color:var(--ink)}.note a{color:var(--acc);font-weight:700;display:inline-block;padding:4px 0}
+.note .del,.note .bkb{height:36px;min-width:100px;padding:0 12px;margin-top:6px;font-size:13px;font-weight:700;white-space:nowrap}
+.note a.bkb{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;text-decoration:none;color:light-dark(#0b7a6e,#4fd1c0);background:light-dark(#e4f4f1,#0f2421);border:1px solid light-dark(#9fd4ca,#2a5f57)}.bkb svg{width:15px;height:15px}
 .warn{background:var(--acc2);border-radius:12px;padding:10px 12px;margin:2px 0 12px;font-size:14px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:14px;display:flex;gap:12px;align-items:center;transition:transform .2s;z-index:5}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:14px;display:flex;gap:12px;align-items:center;transition:transform .2s;z-index:11}
 .toast.show{transform:translate(-50%,0)}
 .toast button{background:none;border:0;color:var(--acc);font-weight:800;cursor:pointer;min-height:36px}
+.setup{position:fixed;inset:0;z-index:10;overflow-y:auto;display:grid;justify-items:center;padding:20px 14px;background:color-mix(in srgb,var(--bg) 55%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:fade .5s ease both;transition:opacity .25s}
+.setup[hidden]{display:none}.setup.bye{opacity:0}
+.setup .wrap{margin:auto 0;width:100%;max-width:520px;padding:22px 20px;background:var(--bg);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 60px -20px #000a;animation:rise .5s .1s ease both}
+.setup h1{margin-top:0;outline:0}.setup .card{margin:18px 0}
+@keyframes fade{from{opacity:0}}@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+.wipe{margin-top:14px;padding-top:14px;border-top:1px solid light-dark(#b9e2da,#1d4a43)}
+.ghost.del,.bk .ghost.del{color:light-dark(#c62828,#ff6b6b);border-color:currentColor;background:var(--bg)}.ghost.del.arm,.bk .ghost.del.arm{background:light-dark(#c62828,#e53935);border-color:transparent;color:#fff}
 .bk{--tl:light-dark(#0b7a6e,#4fd1c0);background:light-dark(#e4f4f1,#0f2421);border:1px solid light-dark(#b9e2da,#1d4a43)}
 .bk summary{gap:10px;color:var(--tl)}
 .bki{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--tl);color:var(--bg);flex:none}.bki svg{width:20px;height:20px}
@@ -106,7 +115,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 <div class="wrap" id="app">
   <div class="top">
     <div><h1>Indoor steps</h1><p class="sub" id="today"></p></div>
-    <p class="note">Saved only on<br>this device.<br><b>Nothing is<br>stored online.</b><br><a href="#backup" id="toBackup">Back up</a></p>
+    <p class="note">Saved only on<br>this device.<br><b>Nothing is<br>stored online.</b><br><a href="#backup" id="toBackup" class="bkb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m-4.5-4.5L12 14l4.5-4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Back up</a><br><button class="ghost del" id="wipeTop">Delete all</button></p>
   </div>
 
   <div class="dial" aria-label="Today's progress">
@@ -158,10 +167,27 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
       <textarea id="imp" placeholder="Paste backup here"></textarea>
       <button class="ghost" id="doImp">Restore from pasted backup</button>
       <p class="hint" id="impMsg" aria-live="polite"></p>
+      <div class="wipe"><button class="ghost del" id="wipe">Delete all data</button>
+      <p class="hint" style="margin-top:8px">Removes every walk and your pace from this device, and you'll set your pace again. <b>Copy your data first</b> if you might want it back.</p></div>
     </details>
   </section>
   </div>
 </div>
+
+<div class="setup" id="setup" role="dialog" aria-modal="true" aria-labelledby="suT" hidden><div class="wrap">
+  <h1 id="suT" tabindex="-1">Set your pace</h1>
+  <p class="sub">One step before your first walk. Indoor Steps turns your walking minutes into steps using your pace, so set it to match how you walk.</p>
+  <section class="card">
+    <label class="row" for="suRate">Steps in 2 minutes <output id="suRateOut">165</output></label>
+    <p class="hint"><span id="suRateHint"></span>. Not sure? Walk at your usual indoor pace for 2 minutes and count your steps.</p>
+    <input type="range" id="suRate" min="80" max="300" step="1" value="165">
+    <label class="row" for="suGoal" style="margin-top:10px">Daily goal <output id="suGoalOut">10,000</output></label>
+    <p class="hint" id="suGoalHint"></p>
+    <input type="range" id="suGoal" min="2000" max="20000" step="500" value="10000">
+  </section>
+  <button class="save" id="suGo">Start walking</button>
+  <p class="hint" style="text-align:center;margin-top:10px">You can change both later under Your pace.</p>
+</div></div>
 
 <div class="scrim" id="scrim"></div>
 <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" id="sheet">
@@ -187,8 +213,9 @@ const $=id=>document.getElementById(id);
 const KEY='indoor-steps-v1';
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 const dayKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
-let S={rate2:165,goal:10000,logs:[],locked:true};
-try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);if(p&&Array.isArray(p.logs))S=Object.assign(S,p)}}catch(e){}
+const DEF=()=>({rate2:165,goal:10000,logs:[],locked:true,setup:false});
+let S=DEF();
+try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);if(p&&Array.isArray(p.logs))S=Object.assign(S,{setup:true},p)}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const perMin=()=>S.rate2/2;
 
@@ -250,6 +277,9 @@ function render(){
     :'<span>Tap <b>Unlocked</b> when you’re done to lock them again.</span>';
   $('lock').setAttribute('aria-label',L?'Sliders locked, tap to unlock':'Sliders unlocked, tap to lock');
   $('goalHint').textContent='About '+fmt(S.goal/perMin())+' minutes of walking at your pace';
+  $('setup').hidden=!!S.setup;if(!S.setup)$('setup').classList.remove('bye');$('app').inert=!S.setup;
+  $('suRate').value=S.rate2;$('suRateOut').textContent=S.rate2;$('suRateHint').textContent=$('rateHint').textContent;
+  $('suGoal').value=S.goal;$('suGoalOut').textContent=fmt(S.goal);$('suGoalHint').textContent=$('goalHint').textContent;
   updatePv();
 }
 
@@ -304,6 +334,9 @@ for(const w of document.querySelectorAll('.sl'))w.addEventListener('click',()=>{
 $('lock').addEventListener('click',()=>{S.locked=!(S.locked!==false);save();render()});
 $('rate').addEventListener('input',e=>{S.rate2=+e.target.value;save();render()});
 $('goal').addEventListener('input',e=>{S.goal=+e.target.value;save();render()});
+$('suRate').addEventListener('input',e=>{S.rate2=+e.target.value;save();render()});
+$('suGoal').addEventListener('input',e=>{S.goal=+e.target.value;save();render()});
+$('suGo').addEventListener('click',()=>{$('setup').classList.add('bye');S.setup=true;save();setTimeout(()=>{render();$('logMin').focus()},250)});
 $('copy').addEventListener('click',async()=>{
   const txt=JSON.stringify(S);
   try{await navigator.clipboard.writeText(txt);$('impMsg').textContent='Copied. Paste it into a note to keep it safe.'}
@@ -314,12 +347,20 @@ $('doImp').addEventListener('click',()=>{
     const p=JSON.parse($('imp').value);
     if(!p||!Array.isArray(p.logs))throw 0;
     const logs=p.logs.filter(l=>l&&typeof l.ts==='number'&&typeof l.steps==='number'&&typeof l.mins==='number').map(l=>({id:String(l.id||l.ts),ts:l.ts,mins:Math.round(l.mins),steps:Math.round(l.steps),...(l.manual?{manual:true}:{})}));
-    S={rate2:Math.min(300,Math.max(80,+p.rate2||165)),goal:Math.min(20000,Math.max(2000,+p.goal||10000)),logs,locked:true};
+    S={rate2:Math.min(300,Math.max(80,+p.rate2||165)),goal:Math.min(20000,Math.max(2000,+p.goal||10000)),logs,locked:true,setup:true};
     save();render();$('impMsg').textContent='Restored '+logs.length+' walks.';$('imp').value='';
   }catch(e){$('impMsg').textContent="That doesn't look like a backup from this page."}
 });
+const wipes=[[$('wipe'),'Delete all data','Tap again to delete everything'],[$('wipeTop'),'Delete all','Tap again to delete']];
+let wt;const disarm=()=>{clearTimeout(wt);for(const[b,t]of wipes){b.classList.remove('arm');b.textContent=t}};
+for(const[b,,a]of wipes)b.addEventListener('click',()=>{
+  if(!b.classList.contains('arm')){disarm();b.classList.add('arm');b.textContent=a;wt=setTimeout(disarm,6000);return}
+  disarm();const old=S;S=DEF();try{localStorage.removeItem(KEY)}catch(e){}
+  $('backup').open=false;$('impMsg').textContent='';render();$('suT').focus();
+  toast('All data deleted',()=>{S=old;save();render()});
+});
 setInterval(render,60000);
-setMode('min');render();
+setMode('min');render();if(!S.setup)$('suT').focus();
 }
 </script>
 </body>
