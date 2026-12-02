@@ -40,6 +40,7 @@ button,input{font:inherit}
 .card{background:var(--card);border-radius:18px;padding:18px;margin-bottom:16px}
 label.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600}
 label.row output{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+label.row{align-items:center}.num{flex:none;width:4.6em;height:38px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-weight:800;font-size:16px;text-align:right;font-variant-numeric:tabular-nums;cursor:text}.num:focus{border-color:var(--acc)}.num:read-only{border-color:transparent;background:none;cursor:not-allowed}
 .hint{color:var(--mute);font-size:14px;margin:2px 0 10px}
 input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 input[type=range]:disabled{opacity:.4;filter:grayscale(1);pointer-events:none}
@@ -157,13 +158,13 @@ body.peeking .wrap{padding-bottom:110px}
   <section class="card">
     <div class="head"><h2>Your pace</h2><button class="lock" id="lock" aria-pressed="true"></button></div>
     <p class="lockhint" id="lockHint" aria-live="polite"></p>
-    <label class="row" for="rmin">Minutes you counted <output id="rminOut">2</output></label>
+    <label class="row" for="rmin">Minutes you counted <input class="num sl" id="rminOut" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Minutes you counted" value="2"></label>
     <p class="hint">How long you walked while counting your steps.</p>
     <div class="sl"><input type="range" id="rmin" min="1" max="10" step="1" value="2"></div>
-    <label class="row" for="rate" style="margin-top:10px"><span id="rateLbl">Steps in 2 minutes</span> <output id="rateOut">165</output></label>
+    <label class="row" for="rate" style="margin-top:10px"><span id="rateLbl">Steps in 2 minutes</span> <input class="num sl" id="rateOut" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Steps you counted" value="165"></label>
     <p class="hint" id="rateHint">82.5 steps per minute</p>
     <div class="sl"><input type="range" id="rate" min="80" max="300" step="1" value="165"></div>
-    <label class="row" for="goal" style="margin-top:10px">Daily goal <output id="goalOut">10,000</output></label>
+    <label class="row" for="goal" style="margin-top:10px">Daily goal <input class="num sl" id="goalOut" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Daily goal in steps" value="10,000"></label>
     <p class="hint" id="goalHint"></p>
     <div class="sl"><input type="range" id="goal" min="2000" max="20000" step="500" value="10000"></div>
     <p class="hint">Changing your pace only affects walks you log from now on.</p>
@@ -190,13 +191,13 @@ body.peeking .wrap{padding-bottom:110px}
   <h1 id="suT" tabindex="-1">Set your pace</h1>
   <p class="sub">Log time turns your walking minutes into steps using your pace, so set it to match how you walk.</p>
   <section class="card">
-    <label class="row" for="suRmin">Minutes you counted <output id="suRminOut">2</output></label>
+    <label class="row" for="suRmin">Minutes you counted <input class="num sl" id="suRminOut" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Minutes you counted" value="2"></label>
     <p class="hint">Walk at your usual pace for a few minutes and count your steps. Set how long you walked here, then the steps you counted below.</p>
     <input type="range" id="suRmin" min="1" max="10" step="1" value="2">
-    <label class="row" for="suRate" style="margin-top:10px"><span id="suRateLbl">Steps in 2 minutes</span> <output id="suRateOut">165</output></label>
+    <label class="row" for="suRate" style="margin-top:10px"><span id="suRateLbl">Steps in 2 minutes</span> <input class="num sl" id="suRateOut" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Steps you counted" value="165"></label>
     <p class="hint" id="suRateHint"></p>
     <input type="range" id="suRate" min="80" max="300" step="1" value="165">
-    <label class="row" for="suGoal" style="margin-top:10px">Daily goal <output id="suGoalOut">10,000</output></label>
+    <label class="row" for="suGoal" style="margin-top:10px">Daily goal <input class="num sl" id="suGoalOut" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Daily goal in steps" value="10,000"></label>
     <p class="hint" id="suGoalHint"></p>
     <input type="range" id="suGoal" min="2000" max="20000" step="500" value="10000">
   </section>
@@ -244,7 +245,8 @@ let S=DEF(),peek=false,choice=false,paceOpen=false;
 try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);if(p&&Array.isArray(p.logs))S=Object.assign(S,{setup:true,paced:true},p)}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const perMin=()=>S.rate2/S.rmin;
-const setRmin=v=>{const pm=perMin();S.rmin=v;S.rate2=Math.min(150*v,Math.max(40*v,Math.round(pm*v)));save();render()};
+const sv=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v};
+const setRmin=v=>{const pm=perMin();S.rmin=v;S.rate2=Math.min(300*v,Math.max(1,Math.round(pm*v)));save();render()};
 
 const MODES={min:{max:600,s:1,b:5,quick:[5,10,15,20,30,45,60],unit:'minutes',one:'minute'},
   st:{max:100000,s:100,b:1000,quick:[500,1000,2000,3000,5000],unit:'steps',one:'steps'}};
@@ -291,11 +293,11 @@ function render(){
   const max=Math.max(S.goal,...tot);
   $('week').innerHTML=days.map((d,i)=>`<div class="bar${i===6?' today':''}"><span class="d">${d.toLocaleDateString('en-GB',{weekday:'short'})}</span><span class="tr"><span class="fl" style="display:block;width:${(tot[i]/max*100).toFixed(1)}%"></span></span><span class="n">${fmt(tot[i])}</span></div>`).join('');
   const lbl='Steps in '+S.rmin+' minute'+(S.rmin>1?'s':'');
-  for(const[r,m]of[['rate','rmin'],['suRate','suRmin']]){$(r).min=40*S.rmin;$(r).max=150*S.rmin;$(r).value=S.rate2;$(r+'Out').textContent=fmt(S.rate2);$(r+'Lbl').textContent=lbl;$(m).value=S.rmin;$(m+'Out').textContent=S.rmin}
+  for(const[r,m]of[['rate','rmin'],['suRate','suRmin']]){$(r).min=1;$(r).max=300*S.rmin;$(r).value=S.rate2;sv(r+'Out',fmt(S.rate2));$(r+'Lbl').textContent=lbl;$(m).value=S.rmin;sv(m+'Out',S.rmin)}
   $('rateHint').textContent=(perMin()%1?perMin().toFixed(1):perMin())+' steps per minute';
-  $('goal').value=S.goal;$('goalOut').textContent=fmt(S.goal);
+  $('goal').value=S.goal;sv('goalOut',fmt(S.goal));
   const L=S.locked!==false;
-  $('rate').disabled=L;$('rmin').disabled=L;$('goal').disabled=L;
+  $('rate').disabled=L;$('rmin').disabled=L;$('goal').disabled=L;for(const n of['rminOut','rateOut','goalOut']){$(n).readOnly=L;$(n).tabIndex=L?-1:0}
   $('lock').setAttribute('aria-pressed',String(L));
   $('lock').innerHTML=(L
     ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Locked'
@@ -311,7 +313,7 @@ function render(){
   $('suPeek').textContent=S.setup?'Not now':'Take a look around first';
   $('logMin').classList.toggle('off',!S.paced);$('needPace').hidden=!S.paced?!S.setup:true;
   $('suRateHint').textContent=$('rateHint').textContent;
-  $('suGoal').value=S.goal;$('suGoalOut').textContent=fmt(S.goal);$('suGoalHint').textContent=$('goalHint').textContent;
+  $('suGoal').value=S.goal;sv('suGoalOut',fmt(S.goal));$('suGoalHint').textContent=$('goalHint').textContent;
   updatePv();
 }
 
@@ -362,6 +364,14 @@ $('save').addEventListener('click',()=>{
 $('undo').addEventListener('click',()=>{if(last){last();last=null}$('toast').classList.remove('show')});
 $('toBackup').addEventListener('click',e=>{e.preventDefault();$('backup').open=true;$('backup').scrollIntoView({behavior:'smooth',block:'start'});$('backup').querySelector('summary').focus({preventScroll:true})});
 let nt;
+const NUM={rmin:[1,()=>10,setRmin],rate:[1,()=>300*S.rmin,v=>{S.rate2=v;save();render()}],goal:[2000,()=>20000,v=>{S.goal=v;save();render()}]};
+for(const k in NUM)for(const id of[k+'Out','su'+k[0].toUpperCase()+k.slice(1)+'Out']){const el=$(id),[lo,hi,set]=NUM[k];
+  el.addEventListener('input',()=>{el.value=el.value.replace(/\D/g,'')});
+  el.addEventListener('mousedown',e=>{if(el.readOnly)e.preventDefault()});
+  el.addEventListener('focus',()=>{if(!el.readOnly)el.select()});
+  el.addEventListener('keydown',e=>{if(e.key==='Enter')el.blur()});
+  el.addEventListener('change',()=>{const v=parseInt(el.value.replace(/\D/g,''),10);if(v>=0){if(!id.startsWith('su')&&k!=='goal')S.paced=true;set(Math.min(hi(),Math.max(lo,v)))}el.blur();render()});
+}
 for(const w of document.querySelectorAll('.sl'))w.addEventListener('click',()=>{if(S.locked===false)return;
   const b=$('lock'),h=$('lockHint');b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');h.classList.add('flash');
   clearTimeout(nt);nt=setTimeout(()=>{b.classList.remove('nudge');h.classList.remove('flash')},1600)});
@@ -390,7 +400,7 @@ $('doImp').addEventListener('click',()=>{
     if(!p||!Array.isArray(p.logs))throw 0;
     const logs=p.logs.filter(l=>l&&typeof l.ts==='number'&&typeof l.steps==='number'&&typeof l.mins==='number').map(l=>({id:String(l.id||l.ts),ts:l.ts,mins:Math.round(l.mins),steps:Math.round(l.steps),...(l.manual?{manual:true}:{})}));
     const rm=Math.min(10,Math.max(1,Math.round(+p.rmin||2)));
-    S={rmin:rm,rate2:Math.min(150*rm,Math.max(40*rm,Math.round(+p.rate2||82.5*rm))),goal:Math.min(20000,Math.max(2000,+p.goal||10000)),logs,locked:true,setup:true,paced:p.paced!==false};
+    S={rmin:rm,rate2:Math.min(300*rm,Math.max(1,Math.round(+p.rate2||82.5*rm))),goal:Math.min(20000,Math.max(2000,+p.goal||10000)),logs,locked:true,setup:true,paced:p.paced!==false};
     save();render();$('impMsg').textContent='Restored '+logs.length+' walks.';$('imp').value='';
   }catch(e){$('impMsg').textContent="That doesn't look like a backup from this page."}
 });
