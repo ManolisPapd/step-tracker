@@ -207,7 +207,7 @@ function render(){
   const tk=dayKey(Date.now());
   const today=S.logs.filter(l=>dayKey(l.ts)===tk).sort((a,b)=>b.ts-a.ts);
   const steps=today.reduce((s,l)=>s+l.steps,0), mins=today.reduce((s,l)=>s+l.mins,0);
-  $('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  const now=new Date();$('today').innerHTML=now.toLocaleDateString('en-GB',{weekday:'long'})+', <span style="white-space:nowrap">'+now.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'</span>';
   $('tSteps').textContent=fmt(steps);
   $('tGoal').textContent='of '+fmt(S.goal)+' steps';
   $('tMin').textContent=fmt(mins);
