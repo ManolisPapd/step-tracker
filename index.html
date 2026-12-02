@@ -31,7 +31,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system
 h1{font-size:32px;line-height:1.05;font-stretch:112%;font-weight:800;margin:4px 0 2px}
 h2{font-size:20px;font-stretch:112%;font-weight:800;margin:0 0 12px}
 .sub{color:var(--mute);margin:0 0 14px}
-.tag{margin:2px 0 4px;font-weight:700;font-size:15px;line-height:1.3}.tag a{color:var(--acc);text-decoration:none}.tag a:hover{text-decoration:underline}
+.tag{margin:4px 0 6px;max-width:300px;font-weight:700;font-size:15px;line-height:1.35}.tag a{color:var(--acc);text-decoration:none}.tag a:hover{text-decoration:underline}
 .dial{position:relative;width:min(78vw,320px);aspect-ratio:1;margin:8px auto 0}
 .dial svg{width:100%;height:100%;transform:rotate(-90deg)}
 .dial .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
@@ -140,7 +140,7 @@ body.gcing #app{padding-bottom:170px}body.gcing .toast{bottom:auto;top:20px;tran
 <body>
 <div class="wrap" id="app">
   <div class="top">
-    <div><h1>Step tracker</h1><p class="tag"><a href="#about">Log your minutes, get your steps.</a></p><p class="sub" id="today"></p></div>
+    <div><h1>Step tracker</h1><p class="tag"><a href="#about">Count your steps for 2 minutes, once. Then log walking minutes and get steps at your own pace.</a></p><p class="sub" id="today"></p></div>
     <p class="note">Saved only on<br>this device.<br><b>Your walks never<br>leave it.</b><br><a href="#backup" id="toBackup" class="bkb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m-4.5-4.5L12 14l4.5-4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Back up</a><br><button class="ghost del" id="wipeTop">Delete all</button></p>
   </div>
 
