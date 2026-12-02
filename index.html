@@ -167,7 +167,7 @@ body.gcing #app{padding-bottom:170px}body.gcing .toast{bottom:auto;top:20px;tran
     <p class="hint">How long you walked while counting your steps.</p>
     <div class="sl"><input type="range" id="rmin" min="1" max="10" step="1" value="2"></div>
     <label class="row" for="rate" style="margin-top:10px"><span id="rateLbl">Steps in 2 minutes</span> <input class="num sl" id="rateOut" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Steps you counted" value="165"></label>
-    <p class="hint" id="rateHint">82.5 steps per minute</p>
+    <p class="hint" id="rateHint">About 83 steps per minute</p>
     <div class="sl"><input type="range" id="rate" min="80" max="300" step="1" value="165"></div>
     <label class="row" for="goal" style="margin-top:10px">Daily goal <input class="num sl" id="goalOut" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Daily goal in steps" value="10,000"></label>
     <p class="hint" id="goalHint"></p>
@@ -302,7 +302,7 @@ function render(){
   $('week').innerHTML=days.map((d,i)=>`<div class="bar${i===6?' today':''}"><span class="d">${d.toLocaleDateString('en-GB',{weekday:'short'})}</span><span class="tr"><span class="fl" style="display:block;width:${(tot[i]/max*100).toFixed(1)}%"></span></span><span class="n">${fmt(tot[i])}</span></div>`).join('');
   const lbl='Steps in '+S.rmin+' minute'+(S.rmin>1?'s':'');
   for(const[r,m]of[['rate','rmin'],['suRate','suRmin']]){$(r).min=1;$(r).max=300*S.rmin;$(r).value=S.rate2;sv(r+'Out',fmt(S.rate2));$(r+'Lbl').textContent=lbl;$(m).value=S.rmin;sv(m+'Out',S.rmin)}
-  $('rateHint').textContent=(perMin()%1?perMin().toFixed(1):perMin())+' steps per minute';
+  $('rateHint').textContent=(perMin()%1?'About ':'')+fmt(perMin())+' steps per minute';// display only, walks use the exact rate
   $('goal').value=S.goal;sv('goalOut',fmt(S.goal));
   const L=S.locked!==false;
   $('rate').disabled=L;$('rmin').disabled=L;$('goal').disabled=L;for(const n of['rminOut','rateOut','goalOut']){$(n).readOnly=L;$(n).tabIndex=L?-1:0}
