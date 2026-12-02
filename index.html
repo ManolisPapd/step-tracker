@@ -87,7 +87,11 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:14px;display:flex;gap:12px;align-items:center;transition:transform .2s;z-index:5}
 .toast.show{transform:translate(-50%,0)}
 .toast button{background:none;border:0;color:var(--acc);font-weight:800;cursor:pointer;min-height:36px}
-@media (min-width:900px){.wrap{max-width:1000px;padding:28px 32px 60px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}}
+.bk{--tl:light-dark(#0b7a6e,#4fd1c0);background:light-dark(#e4f4f1,#0f2421);border:1px solid light-dark(#b9e2da,#1d4a43)}
+.bk summary{gap:10px;color:var(--tl)}
+.bki{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--tl);color:var(--bg);flex:none}.bki svg{width:20px;height:20px}
+.bk .ghost{border-color:light-dark(#9fd4ca,#2a5f57);background:var(--bg)}
+@media (min-width:900px){.wrap{max-width:1000px;padding:28px 32px 60px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.bk{grid-column:1/-1;justify-self:center;width:min(100%,600px)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -133,9 +137,10 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
     <p class="hint">Changing your pace only affects walks you log from now on.</p>
   </section>
 
-  <section class="card">
+  </div>
+  <section class="card bk">
     <details id="backup">
-      <summary>Backup and restore</summary>
+      <summary><span class="bki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m-4.5-4.5L12 14l4.5-4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span>Backup and restore</summary>
       <p class="warn"><b>Your log lives only in this browser.</b> There's no account and <b>nothing is stored online or sent anywhere</b>, so <b>there's no other copy</b>. <b>Clearing your browsing data</b> (cookies, site data) deletes it, and Safari can too if you don't open this page for about a week.</p>
       <p class="hint"><b>Copy your data now and then</b> and keep it somewhere safe, like a note or an email to yourself. Paste it back here to restore it.</p>
       <button class="ghost" id="copy">Copy my data</button>
@@ -144,7 +149,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
       <p class="hint" id="impMsg" aria-live="polite"></p>
     </details>
   </section>
-  </div></div>
+  </div>
 </div>
 
 <div class="scrim" id="scrim"></div>
