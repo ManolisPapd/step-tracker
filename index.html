@@ -118,10 +118,10 @@ body.peeking .wrap{padding-bottom:110px}
 .bk .ghost{border-color:light-dark(#9fd4ca,#2a5f57);background:var(--bg)}
 @media (min-width:900px){.wrap{max-width:1000px;padding:28px 32px 60px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.bk{grid-column:1/-1;justify-self:center;width:min(100%,600px)}}
 .priv{text-align:center;font-size:13px;margin:24px auto 0;max-width:460px}.priv a{color:var(--acc)}
-.priv button{background:none;border:0;padding:6px 4px;min-height:36px;color:var(--acc);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
+.priv #gcSt{display:inline-block;margin-top:8px;color:var(--ink);font-weight:600}.priv .ghost{margin-top:8px;font-size:14px}
 .gcbar{flex-wrap:wrap}.gcbar span{flex:1 1 260px}.gcbar .btns{display:flex;gap:8px;margin-left:auto}
 .gcbar .save,.gcbar .ghost{width:auto;height:44px;padding:0 16px;font-size:15px}
-body.gcing .wrap{padding-bottom:170px}.open .gcbar{display:none}
+body.gcing .wrap{padding-bottom:170px}body.gcing .toast{bottom:auto;top:20px;transform:translate(-50%,-150%)}body.gcing .toast.show{transform:translate(-50%,0)}.open .gcbar{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -190,7 +190,7 @@ body.gcing .wrap{padding-bottom:170px}.open .gcbar{display:none}
     </details>
   </section>
   </div>
-  <p class="hint priv">Privacy: your walks never leave this device. We count anonymous visits and countries with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>: no cookies, no IP addresses stored, nothing that identifies you. <button id="gcTog"></button></p>
+  <p class="hint priv">Privacy: your walks never leave this device. We count anonymous visits and countries with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>: no cookies, no IP addresses stored, nothing that identifies you.<br><span id="gcSt"></span><br><button class="ghost" id="gcTog"></button></p>
 </div>
 
 <div class="setup" id="setup" role="dialog" aria-modal="true" aria-labelledby="suT" hidden><div class="wrap">
@@ -319,7 +319,8 @@ function render(){
   $('setup').hidden=!card;if(card)$('setup').classList.remove('bye');$('choice').hidden=!choice;
   $('peekBar').hidden=!!S.setup||!peek||choice;document.body.classList.toggle('peeking',!S.setup&&peek);$('app').inert=!S.setup||paceOpen;
   $('gcBar').hidden=!S.setup||paceOpen||!!ls('st-gc');document.body.classList.toggle('gcing',!$('gcBar').hidden);
-  $('gcTog').textContent=ls('skipgc')==='t'?'Count my visits again':'Don’t count my visits';
+  const gcOff=ls('skipgc')==='t';$('gcSt').textContent=gcOff?'Your visits are not counted.':'Your visits are counted anonymously.';
+  $('gcTog').textContent=gcOff?'Count my visits again':'Don’t count my visits';
   $('suPeek').textContent=S.setup?'Not now':'Take a look around first';
   $('logMin').classList.toggle('off',!S.paced);$('needPace').hidden=!S.paced?!S.setup:true;
   $('suRateHint').textContent=$('rateHint').textContent;
@@ -401,7 +402,7 @@ $('peekBack').addEventListener('click',()=>{peek=false;render();$('suT').focus()
 $('suGo').addEventListener('click',()=>{$('setup').classList.add('bye');S.setup=true;S.paced=true;paceOpen=false;save();setTimeout(()=>{render();$('logMin').focus()},250)});
 $('gcOk').addEventListener('click',()=>{ls('st-gc','1');render();$('logSt').focus()});
 $('gcNo').addEventListener('click',()=>{ls('st-gc','1');ls('skipgc','t');render();$('logSt').focus();toast('Your visits won’t be counted')});
-$('gcTog').addEventListener('click',()=>{const off=ls('skipgc')==='t';ls('skipgc',off?null:'t');render();toast(off?'Your visits will be counted':'Your visits won’t be counted')});
+$('gcTog').addEventListener('click',()=>{const off=ls('skipgc')==='t';ls('skipgc',off?null:'t');ls('st-gc','1');render();toast(off?'Your visits will be counted':'Your visits won’t be counted')});
 $('copy').addEventListener('click',async()=>{
   const txt=JSON.stringify(S);
   try{await navigator.clipboard.writeText(txt);$('impMsg').textContent='Copied. Paste it into a note to keep it safe.'}
@@ -421,9 +422,10 @@ const wipes=[[$('wipe'),'Delete all data','Tap again to delete everything'],[$('
 let wt;const disarm=()=>{clearTimeout(wt);for(const[b,t]of wipes){b.classList.remove('arm');b.textContent=t}};
 for(const[b,,a]of wipes)b.addEventListener('click',()=>{
   if(!b.classList.contains('arm')){disarm();b.classList.add('arm');b.textContent=a;wt=setTimeout(disarm,6000);return}
-  disarm();const old=S;S=DEF();peek=choice=paceOpen=false;window.scrollTo(0,0);try{localStorage.removeItem(KEY)}catch(e){}
+  disarm();const old=S,og=ls('st-gc'),os=ls('skipgc');S=DEF();peek=choice=paceOpen=false;window.scrollTo(0,0);try{localStorage.removeItem(KEY)}catch(e){}
+  ls('st-gc',null);ls('skipgc',null);// ask about counting again after setup
   $('backup').open=false;$('impMsg').textContent='';render();$('suT').focus();
-  toast('All data deleted',()=>{S=old;save();render()});
+  toast('All data deleted',()=>{S=old;save();ls('st-gc',og);ls('skipgc',os);render()});
 });
 setInterval(render,60000);
 setMode('min');render();if(!S.setup)$('suT').focus();

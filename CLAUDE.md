@@ -5,7 +5,7 @@
 Step Tracker (formerly Indoor Steps): a single-file web app (`index.html`) for logging walks. Everything lives in that one file: markup, a `<style>` block and a `<script>` block.
 
 - **No build step, no dependencies, no frameworks.** Don't add `package.json`, bundlers, CDNs or extra JS/CSS files. Keep it as one self-contained `index.html`.
-- **One allowed exception: GoatCounter** (`gc.zgo.at/count.js`, the last tag before `</body>`), for anonymous visit and country counts. No cookies, no IPs stored. Never send walk data, `S` or anything from `localStorage` to it or anywhere else, and never add other trackers. If you change what is counted, update the Privacy line at the bottom of the page and the privacy banner (`#gcBar`) to match. The banner shows once after first-run setup (`st-gc` in localStorage). "Don't count me" sets `skipgc='t'`, GoatCounter's own opt-out; keep both outside `S`.
+- **One allowed exception: GoatCounter** (`gc.zgo.at/count.js`, the last tag before `</body>`), for anonymous visit and country counts. No cookies, no IPs stored. Never send walk data, `S` or anything from `localStorage` to it or anywhere else, and never add other trackers. If you change what is counted, update the Privacy line at the bottom of the page and the privacy banner (`#gcBar`) to match. The banner shows once after first-run setup (`st-gc` in localStorage). "Don't count me" sets `skipgc='t'`, GoatCounter's own opt-out; keep both outside `S`. "Delete all" clears both, so the banner asks again after setup, and Undo restores them.
 - To run it, use the local live-reload server (see Preview below), not `file://`.
 
 ## Preview (always)
