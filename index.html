@@ -59,12 +59,14 @@ li.entry:first-child{border-top:0}
 .scrim{position:fixed;inset:0;background:#0008;opacity:0;pointer-events:none;transition:opacity .2s}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--bg);border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease}
 .open .scrim{opacity:1;pointer-events:auto}.open .sheet{transform:none}
-.stepper{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 4px}
-.stepper button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;font-weight:700;cursor:pointer}
-.stepper .mins{text-align:center;width:4.2em}
-.stepper input{width:100%;text-align:center;border:0;background:none;color:var(--ink);font-size:44px;font-weight:800;font-stretch:118%;padding:0}
+.stepper{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 4px}
+.stepper button{flex:none;width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;font-weight:700;cursor:pointer}
+.stepper .mins{text-align:center;width:6.4em}
+.stepper input{width:100%;height:56px;text-align:center;border:0;background:none;color:var(--ink);font-size:44px;font-weight:800;font-stretch:118%;padding:0;-moz-appearance:textfield}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.stepper input.long{font-size:34px}
 .stepper small{color:var(--mute);display:block;font-size:14px}
-.stepper.st{gap:6px}.stepper.st button{width:48px;height:48px;font-size:16px}.stepper.st .mins{width:7.2em}.stepper.st input{font-size:28px;height:52px;-moz-appearance:textfield}.stepper.st input::-webkit-inner-spin-button{-webkit-appearance:none}
+.stepper.st{gap:6px}.stepper.st button{width:48px;height:48px;font-size:16px}.stepper.st .mins{width:7.2em}.stepper.st input{font-size:28px}
 .seg{display:flex;gap:4px;padding:4px;margin:0 auto 10px;width:max-content;border-radius:24px;background:var(--card)}
 .seg button{height:40px;padding:0 18px;border-radius:20px;border:0;background:none;color:var(--mute);font-weight:700;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px #0002}
@@ -223,7 +225,7 @@ function render(){
 function getMins(){let m=parseInt($('mins').value,10);if(!(m>0))m=0;return Math.min(MODES[mode].max,m)}
 function setMins(m){$('mins').value=Math.max(1,Math.min(MODES[mode].max,m));updatePv()}
 function updatePv(){
-  const m=getMins();
+  const m=getMins();$('mins').classList.toggle('long',mode==='min'&&m>99);
   if(mode==='st')$('pvWrap').innerHTML='Adds <b id="pv">'+fmt(m)+'</b> steps';
   else $('pvWrap').innerHTML='≈ <b id="pv">'+fmt(m*perMin())+'</b> steps';
   for(const c of $('chips').children)c.classList.toggle('on',+c.dataset.m===m);
