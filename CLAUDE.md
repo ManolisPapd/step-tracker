@@ -17,7 +17,7 @@ Step Tracker (formerly Indoor Steps): a single-file web app (`index.html`) for l
 
 ## Code notes
 
-- State is the object `S` (`rate2` = steps counted in `rmin` minutes, `rmin`, `goal`, `logs`, `locked`, `setup`), saved to `localStorage` under the key `indoor-steps-v1`.
+- State is the object `S` (`rate2` = steps counted in `rmin` minutes, `rmin`, `goal`, `logs`, `locked`, `setup` = got past the first-run card, `paced` = pace set, so Log time works), saved to `localStorage` under the key `indoor-steps-v1`.
 - If you change the shape of `S`, keep old saved data loading correctly. The loader merges the saved data over the defaults and only checks that `logs` is an array. Users' only copy of their data is in localStorage, plus the Backup and restore export.
 - `render()` redraws the UI from `S`. Call `save()` and then `render()` after you change `S`.
 - Days are grouped by local date with `dayKey()` (YYYY-MM-DD).
