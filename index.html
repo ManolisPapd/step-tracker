@@ -302,7 +302,7 @@ function render(){
   $('week').innerHTML=days.map((d,i)=>`<div class="bar${i===6?' today':''}"><span class="d">${d.toLocaleDateString('en-GB',{weekday:'short'})}</span><span class="tr"><span class="fl" style="display:block;width:${(tot[i]/max*100).toFixed(1)}%"></span></span><span class="n">${fmt(tot[i])}</span></div>`).join('');
   const lbl='Steps in '+S.rmin+' minute'+(S.rmin>1?'s':'');
   for(const[r,m]of[['rate','rmin'],['suRate','suRmin']]){$(r).min=1;$(r).max=300*S.rmin;$(r).value=S.rate2;sv(r+'Out',fmt(S.rate2));$(r+'Lbl').textContent=lbl;$(m).value=S.rmin;sv(m+'Out',S.rmin)}
-  $('rateHint').textContent=(perMin()%1?'About ':'')+fmt(perMin())+' steps per minute';// display only, walks use the exact rate
+  $('rateHint').textContent='About '+fmt(perMin())+' steps per minute';// display only, walks use the exact rate
   $('goal').value=S.goal;sv('goalOut',fmt(S.goal));
   const L=S.locked!==false;
   $('rate').disabled=L;$('rmin').disabled=L;$('goal').disabled=L;for(const n of['rminOut','rateOut','goalOut']){$(n).readOnly=L;$(n).tabIndex=L?-1:0}
