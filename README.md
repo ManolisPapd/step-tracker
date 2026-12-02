@@ -2,7 +2,7 @@
 
 A tiny single-file web app for logging indoor walking when a watch doesn't count steps accurately at home.
 
-**Use it:** https://manolispapd.github.io/indoor-steps/
+**Use it:** https://manolispapd.github.io/step-tracker/
 
 - Set your pace once: how many steps you take in 2 minutes (slider, lockable).
 - Tap **Log time** to pick the minutes (steps are worked out from your pace), or **Log steps** to enter a step count by hand.

@@ -27,7 +27,7 @@ Step Tracker (formerly Indoor Steps): a single-file web app (`index.html`) for l
 ## GitHub
 
 - Repos always go under the personal account **ManolisPapd**, never under an organization. That covers new repos, forks and transfers.
-- Remote: `https://github.com/ManolisPapd/indoor-steps.git`
+- Remote: `https://github.com/ManolisPapd/step-tracker.git`
 
 ## Workflow
 
