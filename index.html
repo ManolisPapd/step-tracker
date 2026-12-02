@@ -87,6 +87,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:14px;display:flex;gap:12px;align-items:center;transition:transform .2s;z-index:5}
 .toast.show{transform:translate(-50%,0)}
 .toast button{background:none;border:0;color:var(--acc);font-weight:800;cursor:pointer;min-height:36px}
+@media (min-width:900px){.wrap{max-width:1000px;padding:28px 32px 60px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -109,6 +110,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 
   <button class="logbtn" id="openLog" aria-haspopup="dialog"><div><span>+</span>Log walk</div></button>
 
+  <div class="cols"><div class="col">
   <section class="card">
     <h2>Today's walks</h2>
     <ul id="list"></ul>
@@ -118,6 +120,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
     <h2>Last 7 days</h2>
     <div class="bars" id="week"></div>
   </section>
+  </div><div class="col">
 
   <section class="card">
     <div class="head"><h2>Your pace</h2><button class="lock" id="lock" aria-pressed="true"></button></div>
@@ -141,6 +144,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
       <p class="hint" id="impMsg" aria-live="polite"></p>
     </details>
   </section>
+  </div></div>
 </div>
 
 <div class="scrim" id="scrim"></div>
