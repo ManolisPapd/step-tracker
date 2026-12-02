@@ -2,9 +2,15 @@
 
 A tiny single-file web app for logging indoor walking when a watch doesn't count steps accurately at home.
 
-- Set your pace once: how many steps you take in 2 minutes (slider, lockable).
-- Tap **Log walk**, pick the minutes, and it saves the estimated steps.
-- Today's progress ring, today's walks (delete + undo), and the last 7 days.
-- Data is stored in the browser's localStorage; use **Backup and restore** to copy it out or paste it back.
+**Use it:** https://manolispapd.github.io/indoor-steps/
 
-Open `index.html` in any browser. No build step, no dependencies.
+- Set your pace once: how many steps you take in 2 minutes (slider, lockable).
+- Tap **Log walk** and pick the minutes, or switch to **Steps** to enter a step count by hand.
+- Today's progress ring, today's walks (delete + undo), and the last 7 days.
+- Your log stays on your device (browser localStorage); nothing is sent anywhere. Use **Backup and restore** to copy it out or paste it back.
+
+Everything is in `index.html`: no build step, no dependencies. Serve it locally (e.g. `npx live-server`) or open it in a browser.
+
+## License
+
+Code: [MIT](LICENSE). The embedded Archivo font is © The Archivo Project Authors, under the SIL Open Font License 1.1.
