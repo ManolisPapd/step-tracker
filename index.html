@@ -3,7 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Step Tracker</title>
+<title>Step Tracker: turn walking minutes into steps, free</title>
+<meta name="description" content="Walk indoors or on a treadmill and your watch misses steps? Count your steps for 2 minutes once, then log your walking minutes and get your steps. Free, no sign-up.">
+<link rel="canonical" href="https://manolispapd.github.io/step-tracker/">
+<meta name="theme-color" content="#ff5a1f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Step Tracker">
+<meta property="og:title" content="Step Tracker: turn walking minutes into steps">
+<meta property="og:description" content="Walk indoors or on a treadmill and your watch misses steps? Count your steps for 2 minutes once, then log your walking minutes and get your steps. Free, no sign-up.">
+<meta property="og:url" content="https://manolispapd.github.io/step-tracker/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Step Tracker","url":"https://manolispapd.github.io/step-tracker/","description":"Walk indoors or on a treadmill and your watch misses steps? Count your steps for 2 minutes once, then log your walking minutes and get your steps. Free, no sign-up.","applicationCategory":"HealthApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff5a1f'/%3E%3Cellipse cx='11' cy='20' rx='4' ry='6.5' fill='%23fff'/%3E%3Cellipse cx='21' cy='11' rx='4' ry='6.5' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 /* Archivo (Latin subset, variable wdth/wght), Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo), SIL Open Font License 1.1 */
@@ -117,6 +127,7 @@ body.peeking .wrap{padding-bottom:110px}
 .bki{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--tl);color:var(--bg);flex:none}.bki svg{width:20px;height:20px}
 .bk .ghost{border-color:light-dark(#9fd4ca,#2a5f57);background:var(--bg)}
 @media (min-width:900px){.wrap{max-width:1000px;padding:28px 32px 60px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.bk{grid-column:1/-1;justify-self:center;width:min(100%,600px)}}
+.about{text-align:center;font-size:14px;margin:32px auto 0;max-width:460px}.about h2{font-size:16px;margin:0 0 6px}
 .priv{text-align:center;font-size:13px;margin:24px auto 0;max-width:460px}.priv a{color:var(--acc)}
 .priv #gcSt{display:inline-block;margin-top:8px;color:var(--ink);font-weight:600}.priv .ghost{margin-top:8px;font-size:14px}
 .gcbar{flex-wrap:wrap;z-index:12}body.gcing .setup{padding-bottom:200px}.gcbar span{flex:1 1 260px}.gcbar .btns{display:flex;gap:8px;margin-left:auto}
@@ -190,6 +201,7 @@ body.gcing #app{padding-bottom:170px}body.gcing .toast{bottom:auto;top:20px;tran
     </details>
   </section>
   </div>
+  <section class="hint about"><h2>Steps from walking minutes</h2><p>Phones and watches often miss steps when you walk indoors, on a treadmill or with your phone on the desk. Count your steps for a couple of minutes once and Step Tracker learns your pace. After that, log how many minutes you walked and it works out the steps. Free, no sign-up, no ads.</p></section>
   <p class="hint priv">Privacy: your walks never leave this device. We count anonymous visits and countries with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>: no cookies, no IP addresses stored, nothing that identifies you.<br><span id="gcSt"></span><br><button class="ghost" id="gcTog"></button></p>
 </div>
 

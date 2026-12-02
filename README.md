@@ -1,6 +1,6 @@
-# Indoor Steps
+# Step Tracker: turn walking minutes into steps
 
-A tiny single-file web app for logging indoor walking when a watch doesn't count steps accurately at home.
+A free web app for counting steps when your phone or watch misses them: walking indoors, on a treadmill, or with your phone on the desk. Count your steps for a couple of minutes once, and from then on log how many minutes you walked: Step Tracker works out the steps from your pace. No sign-up, no ads.
 
 **Use it:** https://manolispapd.github.io/step-tracker/
 
