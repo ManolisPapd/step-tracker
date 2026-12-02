@@ -2,7 +2,7 @@
 
 ## Project
 
-Indoor Steps: a single-file web app (`index.html`) for logging indoor walking. Everything lives in that one file: markup, a `<style>` block and a `<script>` block.
+Step Tracker (formerly Indoor Steps): a single-file web app (`index.html`) for logging walks. Everything lives in that one file: markup, a `<style>` block and a `<script>` block.
 
 - **No build step, no dependencies, no frameworks.** Don't add `package.json`, bundlers, CDNs or extra JS/CSS files. Keep it as one self-contained `index.html`.
 - To run it, use the local live-reload server (see Preview below), not `file://`.
