@@ -64,6 +64,10 @@ li.entry:first-child{border-top:0}
 .stepper .mins{text-align:center;width:4.2em}
 .stepper input{width:100%;text-align:center;border:0;background:none;color:var(--ink);font-size:44px;font-weight:800;font-stretch:118%;padding:0}
 .stepper small{color:var(--mute);display:block;font-size:14px}
+.stepper.st{gap:6px}.stepper.st button{width:48px;height:48px;font-size:16px}.stepper.st .mins{width:7.2em}.stepper.st input{font-size:28px;height:52px;-moz-appearance:textfield}.stepper.st input::-webkit-inner-spin-button{-webkit-appearance:none}
+.seg{display:flex;gap:4px;padding:4px;margin:0 auto 10px;width:max-content;border-radius:24px;background:var(--card)}
+.seg button{height:40px;padding:0 18px;border-radius:20px;border:0;background:none;color:var(--mute);font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px #0002}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
 .chips button{min-width:56px;height:44px;border-radius:22px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font-weight:600}
 .chips button.on{background:var(--acc2);border-color:var(--acc)}
@@ -132,15 +136,16 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 <div class="scrim" id="scrim"></div>
 <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" id="sheet">
   <h2 id="shT">Log a walk</h2>
-  <div class="stepper">
-    <button id="m5" aria-label="Minus 5 minutes">−5</button>
-    <button id="m1" aria-label="Minus 1 minute">−</button>
-    <div class="mins"><input id="mins" type="number" inputmode="numeric" min="1" max="600" value="30" aria-label="Minutes"><small>minutes</small></div>
-    <button id="p1" aria-label="Plus 1 minute">+</button>
-    <button id="p5" aria-label="Plus 5 minutes">+5</button>
+  <div class="seg" role="group" aria-label="Log by"><button id="modeMin" aria-pressed="true">Minutes</button><button id="modeSt" aria-pressed="false">Steps</button></div>
+  <div class="stepper" id="stepper">
+    <button id="m5"></button>
+    <button id="m1"></button>
+    <div class="mins"><input id="mins" type="number" inputmode="numeric" min="1" max="600" value="30" aria-label="Minutes"><small id="unit">minutes</small></div>
+    <button id="p1"></button>
+    <button id="p5"></button>
   </div>
   <div class="chips" id="chips"></div>
-  <p class="preview">≈ <b id="pv">2,475</b> steps</p>
+  <p class="preview" id="pvWrap">≈ <b id="pv">2,475</b> steps</p>
   <button class="save" id="save">Save walk</button>
 </div>
 
@@ -157,8 +162,20 @@ try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);if(p&&Ar
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const perMin=()=>S.rate2/2;
 
-const QUICK=[5,10,15,20,30,45,60];
-$('chips').innerHTML=QUICK.map(m=>`<button data-m="${m}">${m}</button>`).join('');
+const MODES={min:{max:600,s:1,b:5,quick:[5,10,15,20,30,45,60],unit:'minutes',one:'minute'},
+  st:{max:100000,s:100,b:1000,quick:[500,1000,2000,3000,5000],unit:'steps',one:'steps'}};
+let mode='min';const vals={min:30,st:1000};
+function setMode(m){
+  vals[mode]=getMins()||vals[mode];mode=m;const C=MODES[m];
+  $('modeMin').setAttribute('aria-pressed',String(m==='min'));$('modeSt').setAttribute('aria-pressed',String(m==='st'));
+  $('stepper').classList.toggle('st',m==='st');
+  $('mins').max=C.max;$('mins').value=vals[m];$('mins').setAttribute('aria-label',C.unit[0].toUpperCase()+C.unit.slice(1));$('unit').textContent=C.unit;
+  for(const[id,d]of[['m5',-C.b],['m1',-C.s],['p1',C.s],['p5',C.b]]){const sm=Math.abs(d)===C.s&&m==='min';
+    $(id).textContent=(d<0?'−':'+')+(sm?'':m==='st'?(Math.abs(d)>=1000?Math.abs(d)/1000+'k':Math.abs(d)):Math.abs(d));
+    $(id).setAttribute('aria-label',(d<0?'Minus ':'Plus ')+fmt(Math.abs(d))+' '+(Math.abs(d)===1?C.one:C.unit))}
+  $('chips').innerHTML=C.quick.map(v=>`<button data-m="${v}">${m==='st'?fmt(v):v}</button>`).join('');
+  updatePv();
+}
 
 function render(){
   const tk=dayKey(Date.now());
@@ -180,7 +197,7 @@ function render(){
     const t=document.createElement('span');t.className='t';t.textContent=new Date(l.ts).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
     const w=document.createElement('span');w.className='w';
     const b=document.createElement('b');b.textContent=fmt(l.steps)+' steps';
-    w.append(b,document.createTextNode(' · '+l.mins+' min'));
+    w.append(b,document.createTextNode(l.manual?' · entered by hand':' · '+l.mins+' min'));
     const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','Delete this walk');
     x.addEventListener('click',()=>del(l.id));
     li.append(t,w,x);list.appendChild(li);
@@ -203,10 +220,12 @@ function render(){
   updatePv();
 }
 
-function getMins(){let m=parseInt($('mins').value,10);if(!(m>0))m=0;return Math.min(600,m)}
-function setMins(m){$('mins').value=Math.max(1,Math.min(600,m));updatePv()}
+function getMins(){let m=parseInt($('mins').value,10);if(!(m>0))m=0;return Math.min(MODES[mode].max,m)}
+function setMins(m){$('mins').value=Math.max(1,Math.min(MODES[mode].max,m));updatePv()}
 function updatePv(){
-  const m=getMins();$('pv').textContent=fmt(m*perMin());
+  const m=getMins();
+  if(mode==='st')$('pvWrap').innerHTML='Adds <b id="pv">'+fmt(m)+'</b> steps';
+  else $('pvWrap').innerHTML='≈ <b id="pv">'+fmt(m*perMin())+'</b> steps';
   for(const c of $('chips').children)c.classList.toggle('on',+c.dataset.m===m);
 }
 
@@ -227,15 +246,17 @@ function del(id){
 $('openLog').addEventListener('click',openSheet);
 $('scrim').addEventListener('click',closeSheet);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('open'))closeSheet()});
-$('m5').addEventListener('click',()=>setMins(getMins()-5));
-$('m1').addEventListener('click',()=>setMins(getMins()-1));
-$('p1').addEventListener('click',()=>setMins(getMins()+1));
-$('p5').addEventListener('click',()=>setMins(getMins()+5));
+$('m5').addEventListener('click',()=>setMins(getMins()-MODES[mode].b));
+$('m1').addEventListener('click',()=>setMins(getMins()-MODES[mode].s));
+$('p1').addEventListener('click',()=>setMins(getMins()+MODES[mode].s));
+$('p5').addEventListener('click',()=>setMins(getMins()+MODES[mode].b));
+$('modeMin').addEventListener('click',()=>setMode('min'));
+$('modeSt').addEventListener('click',()=>setMode('st'));
 $('mins').addEventListener('input',updatePv);
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMins(+b.dataset.m)});
 $('save').addEventListener('click',()=>{
   const m=getMins();if(!m)return;
-  const entry={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),ts:Date.now(),mins:m,steps:Math.round(m*perMin())};
+  const entry={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),ts:Date.now(),...(mode==='st'?{mins:0,steps:m,manual:true}:{mins:m,steps:Math.round(m*perMin())})};
   S.logs.push(entry);save();render();closeSheet();
   toast(fmt(entry.steps)+' steps logged',()=>{S.logs=S.logs.filter(l=>l.id!==entry.id);save();render()});
 });
@@ -252,13 +273,13 @@ $('doImp').addEventListener('click',()=>{
   try{
     const p=JSON.parse($('imp').value);
     if(!p||!Array.isArray(p.logs))throw 0;
-    const logs=p.logs.filter(l=>l&&typeof l.ts==='number'&&typeof l.steps==='number'&&typeof l.mins==='number').map(l=>({id:String(l.id||l.ts),ts:l.ts,mins:Math.round(l.mins),steps:Math.round(l.steps)}));
+    const logs=p.logs.filter(l=>l&&typeof l.ts==='number'&&typeof l.steps==='number'&&typeof l.mins==='number').map(l=>({id:String(l.id||l.ts),ts:l.ts,mins:Math.round(l.mins),steps:Math.round(l.steps),...(l.manual?{manual:true}:{})}));
     S={rate2:Math.min(300,Math.max(80,+p.rate2||165)),goal:Math.min(20000,Math.max(2000,+p.goal||10000)),logs,locked:true};
     save();render();$('impMsg').textContent='Restored '+logs.length+' walks.';$('imp').value='';
   }catch(e){$('impMsg').textContent="That doesn't look like a backup from this page."}
 });
 setInterval(render,60000);
-render();
+setMode('min');render();
 }
 </script>
 </body>
