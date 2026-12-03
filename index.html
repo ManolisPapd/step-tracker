@@ -344,7 +344,7 @@ function render(){
 function getMins(){let m=parseInt($('mins').value,10);if(!(m>0))m=0;return Math.min(MODES[mode].max,m)}
 function setMins(m){$('mins').value=Math.max(1,Math.min(MODES[mode].max,m));updatePv()}
 function updatePv(){
-  const m=getMins();$('mins').classList.toggle('long',mode==='min'&&m>99);
+  const m=getMins();$('mins').classList.toggle('long',mode==='min'&&m>99);$('unit').textContent=mode==='min'&&m===1?'minute':MODES[mode].unit;
   if(mode==='st')$('pvWrap').innerHTML='Adds <b id="pv">'+fmt(m)+'</b> steps';
   else $('pvWrap').innerHTML='≈ <b id="pv">'+fmt(m*perMin())+'</b> steps';
   for(const c of $('chips').children)c.classList.toggle('on',+c.dataset.m===m);
@@ -371,10 +371,10 @@ $('npGo').addEventListener('click',openPace);
 $('logSt').addEventListener('click',()=>openSheet('st'));
 $('scrim').addEventListener('click',closeSheet);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('open'))closeSheet()});
-$('m5').addEventListener('click',()=>setMins(getMins()-MODES[mode].b));
+$('m5').addEventListener('click',()=>{const b=MODES[mode].b,m=getMins();if(m>b)setMins(Math.ceil(m/b)*b-b)});// snap to the grid, floor at b (-1 goes lower)
 $('m1').addEventListener('click',()=>setMins(getMins()-MODES[mode].s));
 $('p1').addEventListener('click',()=>setMins(getMins()+MODES[mode].s));
-$('p5').addEventListener('click',()=>setMins(getMins()+MODES[mode].b));
+$('p5').addEventListener('click',()=>{const b=MODES[mode].b;setMins(Math.floor(getMins()/b)*b+b)});
 $('modeMin').addEventListener('click',()=>setMode('min'));
 $('modeSt').addEventListener('click',()=>setMode('st'));
 $('mins').addEventListener('input',updatePv);
