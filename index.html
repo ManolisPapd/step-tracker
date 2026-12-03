@@ -31,6 +31,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system
 h1{font-size:32px;line-height:1.05;font-stretch:112%;font-weight:800;margin:4px 0 2px}
 h2{font-size:20px;font-stretch:112%;font-weight:800;margin:0 0 12px}
 .sub{color:var(--mute);margin:0 0 14px}
+.tag{margin:4px 0 6px;max-width:300px;font-weight:700;font-size:15px;line-height:1.35}.tag a{color:var(--acc);text-decoration:none}.tag a:hover{text-decoration:underline}
 .dial{position:relative;width:min(78vw,320px);aspect-ratio:1;margin:8px auto 0}
 .dial svg{width:100%;height:100%;transform:rotate(-90deg)}
 .dial .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
@@ -97,7 +98,7 @@ li.entry:first-child{border-top:0}
 .chips button.on{background:var(--acc2);border-color:var(--acc)}
 .preview{text-align:center;margin:6px 0 16px;font-size:17px}
 .preview b{font-size:24px;font-variant-numeric:tabular-nums}
-.save{width:100%;height:56px;border:0;border-radius:16px;background:var(--acc);color:#fff;font-weight:800;font-size:18px;cursor:pointer}
+.save{width:100%;height:56px;border:0;border-radius:16px;background:var(--acc);color:#fff;font-weight:800;font-size:18px;cursor:pointer}.save:disabled{opacity:.4;filter:grayscale(1);cursor:not-allowed}
 .ghost{height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font-weight:600}
 textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:14px/1.4 ui-monospace,monospace;padding:10px;margin:8px 0}
 details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
@@ -139,7 +140,7 @@ body.gcing #app{padding-bottom:170px}body.gcing .toast{bottom:auto;top:20px;tran
 <body>
 <div class="wrap" id="app">
   <div class="top">
-    <div><h1>Step tracker</h1><p class="sub" id="today"></p></div>
+    <div><h1>Step tracker</h1><p class="tag"><a href="#about">Count your steps for a few minutes, once. Then log walking minutes and get steps at your own pace.</a></p><p class="sub" id="today"></p></div>
     <p class="note">Saved only on<br>this device.<br><b>Your walks never<br>leave it.</b><br><a href="#backup" id="toBackup" class="bkb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m-4.5-4.5L12 14l4.5-4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Back up</a><br><button class="ghost del" id="wipeTop">Delete all</button></p>
   </div>
 
@@ -201,7 +202,7 @@ body.gcing #app{padding-bottom:170px}body.gcing .toast{bottom:auto;top:20px;tran
     </details>
   </section>
   </div>
-  <section class="hint about"><h2>Steps from walking minutes</h2><p>Phones and watches often miss steps when you walk indoors, on a treadmill or with your phone on the desk. Count your steps for a couple of minutes once and Step Tracker learns your pace. After that, log how many minutes you walked and it works out the steps. Free, no sign-up, no ads.</p></section>
+  <section class="hint about" id="about"><h2>Steps from walking minutes</h2><p>Phones and watches often miss steps when you walk indoors, on a treadmill or with your phone on the desk. Count your steps for a couple of minutes once and Step Tracker learns your pace. After that, log how many minutes you walked and it works out the steps. Free, no sign-up, no ads.</p></section>
   <p class="hint priv">Privacy: your walks never leave this device. We count anonymous visits and countries with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>: no cookies, no IP addresses stored, nothing that identifies you.<br><span id="gcSt"></span><br><button class="ghost" id="gcTog"></button></p>
 </div>
 
@@ -242,7 +243,7 @@ body.gcing #app{padding-bottom:170px}body.gcing .toast{bottom:auto;top:20px;tran
   <div class="stepper" id="stepper">
     <button id="m5"></button>
     <button id="m1"></button>
-    <div class="mins"><input id="mins" type="number" inputmode="numeric" min="1" max="600" value="30" aria-label="Minutes"><small id="unit">minutes</small></div>
+    <div class="mins"><input id="mins" type="number" inputmode="numeric" min="0" max="600" value="30" aria-label="Minutes"><small id="unit">minutes</small></div>
     <button id="p1"></button>
     <button id="p5"></button>
   </div>
@@ -341,9 +342,9 @@ function render(){
 }
 
 function getMins(){let m=parseInt($('mins').value,10);if(!(m>0))m=0;return Math.min(MODES[mode].max,m)}
-function setMins(m){$('mins').value=Math.max(1,Math.min(MODES[mode].max,m));updatePv()}
+function setMins(m){$('mins').value=Math.max(0,Math.min(MODES[mode].max,m));updatePv()}
 function updatePv(){
-  const m=getMins();$('mins').classList.toggle('long',mode==='min'&&m>99);
+  const m=getMins();$('mins').classList.toggle('long',mode==='min'&&m>99);$('unit').textContent=mode==='min'&&m===1?'minute':MODES[mode].unit;$('save').disabled=!m;
   if(mode==='st')$('pvWrap').innerHTML='Adds <b id="pv">'+fmt(m)+'</b> steps';
   else $('pvWrap').innerHTML='≈ <b id="pv">'+fmt(m*perMin())+'</b> steps';
   for(const c of $('chips').children)c.classList.toggle('on',+c.dataset.m===m);
@@ -370,10 +371,10 @@ $('npGo').addEventListener('click',openPace);
 $('logSt').addEventListener('click',()=>openSheet('st'));
 $('scrim').addEventListener('click',closeSheet);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('open'))closeSheet()});
-$('m5').addEventListener('click',()=>setMins(getMins()-MODES[mode].b));
+$('m5').addEventListener('click',()=>{const b=MODES[mode].b;setMins(Math.ceil(getMins()/b)*b-b)});// snap to the grid, down to 0
 $('m1').addEventListener('click',()=>setMins(getMins()-MODES[mode].s));
 $('p1').addEventListener('click',()=>setMins(getMins()+MODES[mode].s));
-$('p5').addEventListener('click',()=>setMins(getMins()+MODES[mode].b));
+$('p5').addEventListener('click',()=>{const b=MODES[mode].b;setMins(Math.floor(getMins()/b)*b+b)});
 $('modeMin').addEventListener('click',()=>setMode('min'));
 $('modeSt').addEventListener('click',()=>setMode('st'));
 $('mins').addEventListener('input',updatePv);
