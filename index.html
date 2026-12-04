@@ -45,6 +45,10 @@ h2{font-size:20px;font-stretch:112%;font-weight:800;margin:0 0 12px}
 .needpace{text-align:center;color:var(--mute);font-size:14px;margin:-14px 0 22px}.needpace button{border:0;background:none;color:var(--acc);font-weight:700;cursor:pointer;min-height:40px;padding:0 4px}
 .needpace+.needpace{margin-top:-18px}
 .stats .kc,.stats .kc b{color:var(--acc)}.kc svg{width:13px;height:13px;margin:0 3px -1px 0}
+.kbig{margin:4px 0 0;color:var(--acc);font-weight:700;font-size:18px}.kbig b{font-size:40px;font-weight:800;font-stretch:118%;font-variant-numeric:tabular-nums;margin-left:4px}.kbig svg{width:26px;height:26px;margin-bottom:-2px}
+.klbl{margin:0 0 6px;font-weight:700}.pn{font-size:13px}.opt{color:var(--mute);font-weight:400;font-size:13px}
+.how summary{color:var(--acc);font-size:15px}.how div{font-size:14px;color:var(--mute)}.how h3{font-size:14px;color:var(--ink);margin:12px 0 4px}.how p,.how ul{margin:0 0 6px}.how ul{list-style:disc;padding-left:18px}
+.how pre{white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;background:var(--bg);border-radius:10px;padding:10px;margin:0 0 6px;color:var(--ink)}
 .cf .seg{margin:0 0 12px}.cf .row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;margin-bottom:10px}.cf .num.sm{width:3.4em}.cf .u{color:var(--mute);font-weight:600;margin:0 6px 0 4px}.cf .save{height:50px;margin-top:6px}
 #calEdit[hidden],#calDel[hidden],#calAdd[hidden]{display:none}.cf .acts{display:flex;gap:8px;justify-content:center;margin-top:10px}
 #choice .wrap{max-width:420px}#choice h2{outline:0}#choice .ghost{width:100%;height:52px;margin-top:10px}
@@ -156,7 +160,7 @@ body.gcing #app{padding-bottom:170px}body.gcing .toast{bottom:auto;top:20px;tran
     <div><b id="tMin">0</b>minutes</div>
     <div><b id="tLeft">0</b>to go</div>
     <div><b id="tLeftMin">0</b>min left</div>
-    <div id="kcalSt" class="kc" hidden><b id="tKcal">0</b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.6 3.2 2.3 5 4 6.9 1.6 1.8 3 3.6 3 6.4A7 7 0 0 1 5 15.3c0-2.6 1.2-4.4 2.6-5.7.2 1.9 1 3.2 2.4 3.9C9.6 9.6 10.4 5.4 12 2Z"/></svg>kcal</div>
+    <div id="kcalSt" class="kc" hidden><b id="tKcal">0</b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.6 3.2 2.3 5 4 6.9 1.6 1.8 3 3.6 3 6.4A7 7 0 0 1 5 15.3c0-2.6 1.2-4.4 2.6-5.7.2 1.9 1 3.2 2.4 3.9C9.6 9.6 10.4 5.4 12 2Z"/></svg>extra kcal</div>
   </div>
 
   <div class="logs">
@@ -197,15 +201,25 @@ body.gcing #app{padding-bottom:170px}body.gcing .toast{bottom:auto;top:20px;tran
     <div class="head"><h2>Calories</h2><button class="lock" id="calEdit">Edit</button></div>
     <p class="hint" id="calSum"></p>
     <button class="save" id="calAdd">Add your details</button>
+    <div id="calRes" hidden>
+      <p class="kbig"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.6 3.2 2.3 5 4 6.9 1.6 1.8 3 3.6 3 6.4A7 7 0 0 1 5 15.3c0-2.6 1.2-4.4 2.6-5.7.2 1.9 1 3.2 2.4 3.9C9.6 9.6 10.4 5.4 12 2Z"/></svg><b id="cNet">0</b> kcal</p>
+      <p class="klbl">Extra calories burned by walking today</p>
+      <p class="hint" id="cGross"></p>
+      <p class="hint pn" id="cPace" hidden>Pace outside validated range; estimate less reliable.</p>
+      <details class="how"><summary>How is this calculated?</summary><div id="cHow"></div></details>
+    </div>
     <div class="cf" id="calForm" hidden>
       <div class="seg" role="group" aria-label="Units"><button id="uMet" aria-pressed="true">Metric</button><button id="uImp" aria-pressed="false">Imperial</button></div>
       <div class="seg" role="group" aria-label="Sex"><button id="sxF" aria-pressed="false">Female</button><button id="sxM" aria-pressed="false">Male</button></div>
       <div class="row"><span>Height</span><span><input class="num" id="hA" type="text" inputmode="numeric" autocomplete="off" aria-label="Height in centimetres"><span class="u" id="hAu">cm</span><span id="hBw" hidden><input class="num sm" id="hB" type="text" inputmode="numeric" autocomplete="off" aria-label="Height, inches"><span class="u">in</span></span></span></div>
       <div class="row"><span>Weight</span><span><input class="num" id="wt" type="text" inputmode="decimal" autocomplete="off" aria-label="Weight in kilograms"><span class="u" id="wtU">kg</span></span></div>
+      <div class="row"><span>Age</span><span><input class="num" id="age" type="text" inputmode="numeric" autocomplete="off" aria-label="Age in years"><span class="u">yrs</span></span></div>
+      <div class="row"><span>Step length <small class="opt">optional</small></span><span><input class="num" id="slIn" type="text" inputmode="decimal" autocomplete="off" aria-label="Step length in centimetres"><span class="u" id="slU">cm</span></span></div>
+      <p class="hint">Measure it: walk 10 normal steps, measure the distance with a tape and divide by 10. Leave it empty to estimate it from your height.</p>
       <p class="hint" id="calMsg" aria-live="polite"></p>
       <button class="save" id="calSave">Show my calories</button>
       <div class="acts"><button class="ghost" id="calCancel">Cancel</button><button class="ghost del" id="calDel">Remove my details</button></div>
-      <p class="hint" style="margin:12px 0 0">An estimate from the ACSM walking equation, on flat ground, using your pace and a stride worked out from your height. Saved only on this device, like your walks.</p>
+      <p class="hint" style="margin:12px 0 0">A conservative estimate from the ACSM walking equation, on flat ground. Saved only on this device, like your walks.</p>
     </div>
   </section>
 
@@ -289,13 +303,22 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};// GoatCounter: st-gc = banner seen, skipgc='t' = its own opt-out
 const perMin=()=>S.rate2/S.rmin;
 const sv=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v};
-// ACSM walking: VO2 = 3.5 + 0.1·speed (m/min, flat), ~5 kcal per litre O2, over steps/cadence minutes; stride = height × .415 (m) / .413 (f)
-const kcal=l=>{const B=S.body;if(!B)return 0;const c=Math.min(200,Math.max(40,!l.manual&&l.mins?l.steps/l.mins:S.paced?perMin():100));
-  return B.w*.005*l.steps*(3.5/c+.1*B.h/100*(B.sex==='m'?.415:.413))};
-const okBody=b=>b&&b.h>=100&&b.h<=250&&b.w>=30&&b.w<=300?{sex:b.sex==='m'?'m':'f',h:+b.h,w:+b.w,u:b.u==='imp'?'imp':'met'}:null;
+// Walking calories, conservative (see "How is this calculated?"): NET = ACSM horizontal term only, no resting 3.5 and no grade term;
+// rest = Mifflin-St Jeor BMR over the walk's minutes (75 m/min if not given); gross = net + rest. Display with floor.
+function walkKcal({steps,weight_kg:w,height_cm:h,age_years:a,sex,walking_minutes:wm,step_length_m_override:o}){
+  if(!(steps>=0&&w>0&&h>0))return null;
+  const sl=o>0?o:(sex==='male'?.415:.413)*h/100,d=steps*sl,given=wm>0,min=given?wm:d/75,net=.0005*w*d,
+    bmr=a>0?10*w+6.25*h-5*a+(sex==='male'?5:-161):null,rest=bmr==null?null:bmr/1440*min;
+  return{step_length_m:sl,distance_m:d,walking_minutes:min,estMin:!given,net_walk_kcal:net,bmr_kcal_day:bmr,rest_kcal:rest,gross_kcal:rest==null?null:net+rest,
+    paceOut:given&&steps>0&&(d/wm<50||d/wm>100)}}
+const fl=n=>Math.floor(n).toLocaleString('en-US');// calories always round down
+const kcalOf=(steps,mins)=>{const B=S.body;return B&&walkKcal({steps,weight_kg:B.w,height_cm:B.h,age_years:B.age,sex:B.sex==='m'?'male':'female',walking_minutes:mins,step_length_m_override:B.sl})};
+const kcalL=l=>kcalOf(l.steps,l.manual?0:l.mins);
+const okBody=b=>b&&b.h>=100&&b.h<=250&&b.w>=30&&b.w<=300?{sex:b.sex==='m'?'m':'f',h:+b.h,w:+b.w,u:b.u==='imp'?'imp':'met',
+  ...(b.age>=13&&b.age<=110?{age:Math.round(b.age)}:{}),...(b.sl>=.3&&b.sl<=1.3?{sl:+b.sl}:{})}:null;// age, sl (m) optional: older saves lack them
 S.body=okBody(S.body);
 const ftIn=cm=>{let i=Math.round(cm/2.54),f=Math.floor(i/12);return[f,i-f*12]};
-const hTxt=B=>B.u==='imp'?ftIn(B.h).join(' ft ')+' in':Math.round(B.h)+' cm', wTxt=B=>B.u==='imp'?Math.round(B.w*2.20462)+' lb':Math.round(B.w*10)/10+' kg';
+const hTxt=B=>B.u==='imp'?ftIn(B.h).join(' ft ')+' in':Math.round(B.h)+' cm', wTxt=B=>B.u==='imp'?Math.round(B.w*2.20462)+' lb':Math.round(B.w*10)/10+' kg', slTxt=B=>B.u==='imp'?Math.round(B.sl/.0254*10)/10+' in':Math.round(B.sl*1000)/10+' cm';
 let calEd=false,dU='met',dSex='';// draft while the details form is open
 const setRmin=v=>{const pm=perMin();S.rmin=v;S.rate2=Math.min(300*v,Math.max(1,Math.round(pm*v)));save();render()};
 
@@ -325,10 +348,27 @@ function render(){
   const left=Math.max(0,S.goal-steps);
   $('tLeft').textContent=fmt(left);
   $('tLeftMin').textContent=S.paced?fmt(Math.ceil(left/perMin())):'–';
-  const B=S.body;$('kcalSt').hidden=!B;$('tKcal').textContent=fmt(today.reduce((s,l)=>s+kcal(l),0));
+  const B=S.body,K=B?today.map(kcalL):[],sum=k=>K.reduce((s,r)=>s+r[k],0),net=sum('net_walk_kcal');
+  $('kcalSt').hidden=!B;$('tKcal').textContent=fl(net);$('calRes').hidden=!B||calEd;
+  if(B&&!calEd){const r0=kcalOf(0,0),d=sum('distance_m'),mn=sum('walking_minutes'),est=K.some(r=>r.estMin),giv=K.filter(r=>!r.estMin).reduce((s,r)=>s+r.walking_minutes,0),n1=x=>x.toLocaleString('en-US',{maximumFractionDigits:1});
+    $('cNet').textContent=fl(net);$('cPace').hidden=!K.some(r=>r.paceOut);
+    $('cGross').innerHTML=B.age?'Total during walk (includes resting burn): <b>'+fl(net+sum('rest_kcal'))+'</b> kcal':'Add your age to see the total during your walks, resting burn included.';
+    $('cHow').innerHTML=`<h3>Formulas</h3><pre>step length (m) = ${B.sl?'your measured step length':(B.sex==='m'?'0.415':'0.413')+' × height (cm) / 100'}
+distance (m)    = steps × step length
+minutes         = logged minutes, or distance / 75 if not given
+net kcal        = 0.0005 × weight (kg) × distance (m)
+BMR (kcal/day)  = 10 × weight + 6.25 × height − 5 × age ${B.sex==='m'?'+ 5':'− 161'}
+resting kcal    = BMR / 1440 × minutes
+gross kcal      = net + resting</pre>
+<h3>Today's values</h3><ul><li>Steps: ${fmt(steps)}</li><li>Step length: ${r0.step_length_m.toFixed(3)} m (${B.sl?'measured by you':'estimated from your height'})</li><li>Distance: ${n1(d)} m</li><li>Weight: ${n1(B.w)} kg (your latest)</li><li>Height: ${n1(B.h)} cm</li>
+<li>Minutes: ${n1(mn)}${est?' ('+n1(giv)+' logged, '+n1(mn-giv)+' estimated at 4.5 km/h)':''}</li><li>BMR: ${B.age?r0.bmr_kcal_day.toLocaleString('en-US',{maximumFractionDigits:2})+' kcal/day, age '+B.age:'add your age'}</li>
+<li>Net: ${fl(net)} kcal${B.age?' · resting: '+fl(sum('rest_kcal'))+' kcal · gross: '+fl(net+sum('rest_kcal'))+' kcal':''}</li></ul>
+<h3>Assumptions</h3><ul><li>Flat ground, no incline.</li><li>4.5 km/h (75 m/min) when a walk has no minutes, like steps entered by hand.</li><li>Step length estimated from height unless you measured it.</li><li>Rounded down, never up. No bonuses or multipliers.</li><li>The resting 3.5 ml/kg/min of the full ACSM equation is left out, as it overestimates resting burn. Only the net number should be added to a daily burn that already includes BMR.</li><li>The walking equation is validated for 50–100 m/min (3–6 km/h).</li></ul>
+<p><b>Tip:</b> Measure your step length: walk 10 normal steps, measure the distance with a tape, divide by 10, and enter it in settings. This is the biggest accuracy improvement.</p>
+<h3>Sources</h3><ul><li>ACSM's Guidelines for Exercise Testing and Prescription, metabolic equation for walking</li><li>Mifflin MD, St Jeor ST et al. (1990), Am J Clin Nutr: BMR equation</li><li>Byrne NM et al. (2005), Med Sci Sports Exerc: why the 3.5 ml/kg/min resting value is not used</li></ul>`}
   $('needCal').hidden=!!B||!S.setup;
   $('calForm').hidden=!calEd;$('calEdit').hidden=!B||calEd;$('calDel').hidden=!B;$('calAdd').hidden=!!B||calEd;
-  $('calSum').textContent=B?(B.sex==='m'?'Male':'Female')+', '+hTxt(B)+', '+wTxt(B)+'. Calories show next to your steps.':'Add your sex, height and weight to see roughly how many calories your walks burn.';
+  $('calSum').textContent=B?[B.sex==='m'?'Male':'Female',B.age&&B.age+' years',hTxt(B),wTxt(B),B.sl&&'step '+slTxt(B)].filter(Boolean).join(', ')+'.':'Add your details to see roughly how many calories your walks burn.';
   $('calSum').hidden=calEd&&!!B;
   const pct=Math.min(1,steps/S.goal);
   $('arc').style.strokeDashoffset=String(540.35*(1-pct));
@@ -340,7 +380,8 @@ function render(){
     const w=document.createElement('span');w.className='w';
     const b=document.createElement('b');b.textContent=fmt(l.steps)+' steps';
     w.append(b,document.createTextNode(l.manual?' · entered by hand':' · '+l.mins+' min'));
-    if(B){const k=document.createElement('span');k.style.whiteSpace='nowrap';k.textContent=' · '+fmt(kcal(l))+' kcal';w.append(k)}
+    if(B){const k=document.createElement('span');k.style.whiteSpace='nowrap';const r=kcalL(l);k.textContent=' · '+fl(r.net_walk_kcal)+' kcal';w.append(k);
+      if(r.paceOut){const n=document.createElement('small');n.className='pn';n.style.display='block';n.textContent='Pace outside validated range; estimate less reliable.';w.append(n)}}
     const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','Delete this walk');
     x.addEventListener('click',()=>del(l.id));
     li.append(t,w,x);list.appendChild(li);
@@ -381,7 +422,7 @@ function getMins(){let m=parseInt($('mins').value,10);if(!(m>0))m=0;return Math.
 function setMins(m){$('mins').value=Math.max(0,Math.min(MODES[mode].max,m));updatePv()}
 function updatePv(){
   const m=getMins();$('mins').classList.toggle('long',mode==='min'&&m>99);$('unit').textContent=mode==='min'&&m===1?'minute':MODES[mode].unit;$('save').disabled=!m;
-  const st=mode==='st'?m:m*perMin(),kc=S.body&&m?' · <b>'+fmt(kcal(mode==='st'?{steps:m,manual:true}:{steps:st,mins:m}))+'</b> kcal':'';
+  const st=mode==='st'?m:m*perMin(),r=S.body&&m&&kcalOf(Math.round(st),mode==='st'?0:m),kc=r?' · <b>'+fl(r.net_walk_kcal)+'</b> extra kcal'+(r.paceOut?'<br><small class="hint pn">Pace outside validated range; estimate less reliable.</small>':''):'';
   $('pvWrap').innerHTML=(mode==='st'?'Adds <b id="pv">':'≈ <b id="pv">')+fmt(st)+'</b> steps'+kc;
   for(const c of $('chips').children)c.classList.toggle('on',+c.dataset.m===m);
 }
@@ -422,23 +463,23 @@ $('save').addEventListener('click',()=>{
   toast(fmt(entry.steps)+' steps logged',()=>{S.logs=S.logs.filter(l=>l.id!==entry.id);save();render()});
 });
 // calories details form: shown in the user's units, stored metric
-function fillCal(u,h,w){dU=u;const I=u==='imp';$('uMet').setAttribute('aria-pressed',String(!I));$('uImp').setAttribute('aria-pressed',String(I));
+function fillCal(u,h,w,sl){dU=u;const I=u==='imp';$('slU').textContent=I?'in':'cm';$('slIn').setAttribute('aria-label','Step length in '+(I?'inches':'centimetres'));$('slIn').value=sl?(I?Math.round(sl/.0254*10)/10:Math.round(sl*1000)/10):'';$('uMet').setAttribute('aria-pressed',String(!I));$('uImp').setAttribute('aria-pressed',String(I));
   $('hBw').hidden=!I;$('hAu').textContent=I?'ft':'cm';$('wtU').textContent=I?'lb':'kg';$('hA').classList.toggle('sm',I);
   $('hA').setAttribute('aria-label',I?'Height, feet':'Height in centimetres');$('wt').setAttribute('aria-label','Weight in '+(I?'pounds':'kilograms'));
   const f=h?ftIn(h):['',''];$('hA').value=h?(I?f[0]:Math.round(h)):'';$('hB').value=h?f[1]:'';$('wt').value=w?(I?Math.round(w*2.20462):Math.round(w*10)/10):''}
 function readCal(){const n=id=>parseFloat($(id).value.replace(',','.')),I=dU==='imp';
-  return{h:I?(n('hA')*12+(n('hB')||0))*2.54:n('hA'),w:I?n('wt')/2.20462:n('wt')}}
+  return{h:I?(n('hA')*12+(n('hB')||0))*2.54:n('hA'),w:I?n('wt')/2.20462:n('wt'),age:n('age'),sl:n('slIn')*(I?.0254:.01)}}
 const setSex=s=>{dSex=s;$('sxF').setAttribute('aria-pressed',String(s==='f'));$('sxM').setAttribute('aria-pressed',String(s==='m'))};
-const openCal=()=>{const B=S.body;calEd=true;setSex(B?B.sex:'');fillCal(B?B.u:'met',B&&B.h,B&&B.w);$('calMsg').textContent='';render();$('cal').scrollIntoView({behavior:'smooth',block:'start'});$('uMet').focus({preventScroll:true})};
+const openCal=()=>{const B=S.body;calEd=true;setSex(B?B.sex:'');fillCal(B?B.u:'met',B&&B.h,B&&B.w,B&&B.sl);$('age').value=B&&B.age||'';$('calMsg').textContent='';render();$('cal').scrollIntoView({behavior:'smooth',block:'start'});$('uMet').focus({preventScroll:true})};
 $('calAdd').addEventListener('click',openCal);$('calEdit').addEventListener('click',openCal);
 $('ncGo').addEventListener('click',openCal);
 $('calCancel').addEventListener('click',()=>{calEd=false;render();$(S.body?'calEdit':'calAdd').focus()});
-for(const[id,u]of[['uMet','met'],['uImp','imp']])$(id).addEventListener('click',()=>{if(dU===u)return;const r=readCal();fillCal(u,r.h>0&&r.h,r.w>0&&r.w)});
+for(const[id,u]of[['uMet','met'],['uImp','imp']])$(id).addEventListener('click',()=>{if(dU===u)return;const r=readCal();fillCal(u,r.h>0&&r.h,r.w>0&&r.w,r.sl>0&&r.sl)});
 $('sxF').addEventListener('click',()=>setSex('f'));$('sxM').addEventListener('click',()=>setSex('m'));
-for(const id of['hA','hB','wt'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('calSave').click()});
+for(const id of['hA','hB','wt','age','slIn'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('calSave').click()});
 $('calSave').addEventListener('click',()=>{const r=readCal(),b=okBody({sex:dSex,...r,u:dU}),I=dU==='imp';
-  $('calMsg').textContent=!dSex?'Pick female or male. It sets how long your stride is.':!(r.h>=100&&r.h<=250)?'Height should be between '+(I?'3 ft 4 in and 8 ft 2 in':'100 and 250 cm')+'.':!b?'Weight should be between '+(I?'66 and 660 lb':'30 and 300 kg')+'.':'';
-  if(!b||!dSex)return;const had=!!S.body;S.body=b;calEd=false;save();render();$('calEdit').focus();toast(had?'Details updated':'Calories are on')});
+  $('calMsg').textContent=!dSex?'Pick female or male. It sets your step length estimate and resting burn.':!(r.h>=100&&r.h<=250)?'Height should be between '+(I?'3 ft 4 in and 8 ft 2 in':'100 and 250 cm')+'.':!b?'Weight should be between '+(I?'66 and 660 lb':'30 and 300 kg')+'.':!b.age?'Age should be between 13 and 110.':$('slIn').value.trim()&&!b.sl?'Step length should be between '+(I?'12 and 51 in':'30 and 130 cm')+', or leave it empty.':'';
+  if(!b||!dSex||$('calMsg').textContent)return;const had=!!S.body;S.body=b;calEd=false;save();render();$('calEdit').focus();toast(had?'Details updated':'Calories are on')});
 $('calDel').addEventListener('click',()=>{const old=S.body;S.body=null;calEd=false;save();render();$('calAdd').focus();toast('Details removed',()=>{S.body=old;save();render()})});
 $('undo').addEventListener('click',()=>{if(last){last();last=null}$('toast').classList.remove('show')});
 $('toBackup').addEventListener('click',e=>{e.preventDefault();$('backup').open=true;$('backup').scrollIntoView({behavior:'smooth',block:'start'});$('backup').querySelector('summary').focus({preventScroll:true})});
@@ -496,6 +537,17 @@ for(const[b,,a]of wipes)b.addEventListener('click',()=>{
   $('backup').open=false;$('impMsg').textContent='';render();$('suT').focus();
   toast('All data deleted',()=>{S=old;save();ls('st-gc',og);ls('skipgc',os);render()});
 });
+if(location.hash==='#test'){// unit tests for walkKcal: open the page with #test and read the console
+  const M={sex:'male',age_years:31,height_cm:187,weight_kg:130.5},ok=(a,b,t=.05)=>Math.abs(a-b)<=t;let n=0,p=0;
+  const t=(name,inp,exp)=>{const r=walkKcal(inp);for(const k in exp){n++;const v=k==='show_net'?Math.floor(r.net_walk_kcal):k==='show_gross'?Math.floor(r.gross_kcal):r[k];
+    if(ok(v,exp[k],k.startsWith('show')?0:exp[k]*1e-4+1e-9))p++;else console.error('[calories test] '+name+': '+k+' = '+v+', expected '+exp[k])}};
+  t('spec case',{...M,steps:4650,walking_minutes:48},{step_length_m:.77605,distance_m:3608.6325,net_walk_kcal:235.4633,show_net:235,bmr_kcal_day:2323.75,rest_kcal:77.4583,gross_kcal:312.9216,show_gross:312,paceOut:0});
+  t('0 steps',{...M,steps:0},{step_length_m:.77605,distance_m:0,walking_minutes:0,net_walk_kcal:0,bmr_kcal_day:2323.75,rest_kcal:0,gross_kcal:0});
+  t('female, no minutes',{sex:'female',age_years:40,height_cm:165,weight_kg:70,steps:6000},{step_length_m:.68145,distance_m:4088.7,walking_minutes:54.516,net_walk_kcal:143.1045,bmr_kcal_day:1370.25,rest_kcal:51.8754,gross_kcal:194.9799,show_net:143,show_gross:194});
+  t('step length override',{...M,steps:4650,walking_minutes:48,step_length_m_override:.8},{step_length_m:.8,distance_m:3720,net_walk_kcal:242.73,show_net:242,rest_kcal:77.4583,show_gross:320});
+  t('pace out of range',{...M,steps:4650,walking_minutes:20},{paceOut:1});
+  n+=3;p+=[{...M,steps:-1},{...M,steps:10,weight_kg:0},{...M,steps:10,height_cm:0}].filter(i=>walkKcal(i)===null).length;
+  console.log('[calories test] '+p+'/'+n+' passed'+(p===n?'':' (see errors above)'))}
 setInterval(render,60000);
 setMode('min');render();if(!S.setup)$('suT').focus();
 }
