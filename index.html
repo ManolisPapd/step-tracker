@@ -44,6 +44,7 @@ h2{font-size:20px;font-stretch:112%;font-weight:800;margin:0 0 12px}
 .logbtn.off{background:var(--line);color:var(--mute);box-shadow:none}
 .needpace{text-align:center;color:var(--mute);font-size:14px;margin:-14px 0 22px}.needpace button{border:0;background:none;color:var(--acc);font-weight:700;cursor:pointer;min-height:40px;padding:0 4px}
 .needpace+.needpace{margin-top:-18px}
+.stats .kc,.stats .kc b{color:var(--acc)}.kc svg{width:13px;height:13px;margin:0 3px -1px 0}
 .cf .seg{margin:0 0 12px}.cf .row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;margin-bottom:10px}.cf .num.sm{width:3.4em}.cf .u{color:var(--mute);font-weight:600;margin:0 6px 0 4px}.cf .save{height:50px;margin-top:6px}
 #calEdit[hidden],#calDel[hidden],#calAdd[hidden]{display:none}.cf .acts{display:flex;gap:8px;justify-content:center;margin-top:10px}
 #choice .wrap{max-width:420px}#choice h2{outline:0}#choice .ghost{width:100%;height:52px;margin-top:10px}
@@ -155,7 +156,7 @@ body.gcing #app{padding-bottom:170px}body.gcing .toast{bottom:auto;top:20px;tran
     <div><b id="tMin">0</b>minutes</div>
     <div><b id="tLeft">0</b>to go</div>
     <div><b id="tLeftMin">0</b>min left</div>
-    <div id="kcalSt" hidden><b id="tKcal">0</b>kcal</div>
+    <div id="kcalSt" class="kc" hidden><b id="tKcal">0</b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.6 3.2 2.3 5 4 6.9 1.6 1.8 3 3.6 3 6.4A7 7 0 0 1 5 15.3c0-2.6 1.2-4.4 2.6-5.7.2 1.9 1 3.2 2.4 3.9C9.6 9.6 10.4 5.4 12 2Z"/></svg>kcal</div>
   </div>
 
   <div class="logs">
