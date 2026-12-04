@@ -22,14 +22,14 @@ Fix a mistake without deleting the walk and logging it again.
 - The toast says "Walk updated" with **Undo**, which brings back the old values.
 - Deleting stays on the × button.
 
-## 3. Log for a past day
+## 3. Log for a past day (done)
 
 For a walk you forgot to log.
 
-- The log sheet gets a **Day** field: Today (default), Yesterday, or another date from a date picker.
-- No future dates. Today is the latest.
-- A past walk is saved at the current time of day on the chosen date, so it groups correctly by `dayKey()`.
-- The toast names the day ("2,000 steps logged for Tue 3 Dec") so it's clear the walk didn't land on today.
+- Arrows ‹ › above the ring move the main screen one day back or forward, and **Back to today** jumps home. You can't go past today.
+- Tapping a day in Last 7 days jumps to it too.
+- The ring, stats, walk list and calories show the chosen day. Log time and Log steps add the walk to that day, at the current time of day, so it groups correctly by `dayKey()`.
+- The log sheet title and the toast name the day ("1,000 steps logged for Thu 3 Dec") so it's clear the walk didn't land on today.
 - Editing a walk (feature 2) can move it to another day the same way.
 
 ## 4. Longer history
