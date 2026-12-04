@@ -43,6 +43,9 @@ h2{font-size:20px;font-stretch:112%;font-weight:800;margin:0 0 12px}
 .logbtn:active{transform:scale(.94)}
 .logbtn.off{background:var(--line);color:var(--mute);box-shadow:none}
 .needpace{text-align:center;color:var(--mute);font-size:14px;margin:-14px 0 22px}.needpace button{border:0;background:none;color:var(--acc);font-weight:700;cursor:pointer;min-height:40px;padding:0 4px}
+.needpace+.needpace{margin-top:-18px}
+.cf .seg{margin:0 0 12px}.cf .row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;margin-bottom:10px}.cf .num.sm{width:3.4em}.cf .u{color:var(--mute);font-weight:600;margin:0 6px 0 4px}.cf .save{height:50px;margin-top:6px}
+#calEdit[hidden],#calDel[hidden],#calAdd[hidden]{display:none}.cf .acts{display:flex;gap:8px;justify-content:center;margin-top:10px}
 #choice .wrap{max-width:420px}#choice h2{outline:0}#choice .ghost{width:100%;height:52px;margin-top:10px}
 .logs{display:flex;justify-content:center;gap:24px;margin:0 auto 26px}
 .logbtn svg{width:30px;height:30px;display:block;margin:0 auto 6px}
@@ -152,6 +155,7 @@ body.gcing #app{padding-bottom:170px}body.gcing .toast{bottom:auto;top:20px;tran
     <div><b id="tMin">0</b>minutes</div>
     <div><b id="tLeft">0</b>to go</div>
     <div><b id="tLeftMin">0</b>min left</div>
+    <div id="kcalSt" hidden><b id="tKcal">0</b>kcal</div>
   </div>
 
   <div class="logs">
@@ -159,6 +163,7 @@ body.gcing #app{padding-bottom:170px}body.gcing .toast{bottom:auto;top:20px;tran
     <button class="logbtn" id="logSt" aria-haspopup="dialog"><div><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="8" cy="15" rx="3.4" ry="5.6"/><ellipse cx="16" cy="8.5" rx="3.4" ry="5.6"/></svg>Log steps</div></button>
   </div>
   <p class="needpace" id="needPace" hidden>Log time needs your pace. <button id="npGo">Set your pace</button></p>
+  <p class="needpace" id="needCal" hidden>See calories burned. <button id="ncGo">Add your details</button></p>
 
   <div class="cols"><div class="col">
   <section class="card">
@@ -187,6 +192,22 @@ body.gcing #app{padding-bottom:170px}body.gcing .toast{bottom:auto;top:20px;tran
     <p class="hint">Changing your pace only affects walks you log from now on.</p>
   </section>
 
+  <section class="card" id="cal">
+    <div class="head"><h2>Calories</h2><button class="lock" id="calEdit">Edit</button></div>
+    <p class="hint" id="calSum"></p>
+    <button class="save" id="calAdd">Add your details</button>
+    <div class="cf" id="calForm" hidden>
+      <div class="seg" role="group" aria-label="Units"><button id="uMet" aria-pressed="true">Metric</button><button id="uImp" aria-pressed="false">Imperial</button></div>
+      <div class="seg" role="group" aria-label="Sex"><button id="sxF" aria-pressed="false">Female</button><button id="sxM" aria-pressed="false">Male</button></div>
+      <div class="row"><span>Height</span><span><input class="num" id="hA" type="text" inputmode="numeric" autocomplete="off" aria-label="Height in centimetres"><span class="u" id="hAu">cm</span><span id="hBw" hidden><input class="num sm" id="hB" type="text" inputmode="numeric" autocomplete="off" aria-label="Height, inches"><span class="u">in</span></span></span></div>
+      <div class="row"><span>Weight</span><span><input class="num" id="wt" type="text" inputmode="decimal" autocomplete="off" aria-label="Weight in kilograms"><span class="u" id="wtU">kg</span></span></div>
+      <p class="hint" id="calMsg" aria-live="polite"></p>
+      <button class="save" id="calSave">Show my calories</button>
+      <div class="acts"><button class="ghost" id="calCancel">Cancel</button><button class="ghost del" id="calDel">Remove my details</button></div>
+      <p class="hint" style="margin:12px 0 0">An estimate from the ACSM walking equation, on flat ground, using your pace and a stride worked out from your height. Saved only on this device, like your walks.</p>
+    </div>
+  </section>
+
   </div>
   <section class="card bk">
     <details id="backup">
@@ -198,7 +219,7 @@ body.gcing #app{padding-bottom:170px}body.gcing .toast{bottom:auto;top:20px;tran
       <button class="ghost" id="doImp">Restore from pasted backup</button>
       <p class="hint" id="impMsg" aria-live="polite"></p>
       <div class="wipe"><button class="ghost del" id="wipe">Delete all data</button>
-      <p class="hint" style="margin-top:8px">Removes every walk and your pace from this device, and you'll set your pace again. <b>Copy your data first</b> if you might want it back.</p></div>
+      <p class="hint" style="margin-top:8px">Removes every walk, your pace and your calorie details from this device, and you'll set your pace again. <b>Copy your data first</b> if you might want it back.</p></div>
     </details>
   </section>
   </div>
@@ -260,13 +281,21 @@ const $=id=>document.getElementById(id);
 const KEY='indoor-steps-v1';// old name, keep: renaming loses saved data
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 const dayKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
-const DEF=()=>({rate2:165,rmin:2,goal:10000,logs:[],locked:true,setup:false,paced:false});
+const DEF=()=>({rate2:165,rmin:2,goal:10000,logs:[],locked:true,setup:false,paced:false,body:null});// body: {sex:'f'|'m',h:cm,w:kg,u:'met'|'imp'}
 let S=DEF(),peek=false,choice=false,paceOpen=false;
 try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);if(p&&Array.isArray(p.logs))S=Object.assign(S,{setup:true,paced:true},p)}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};// GoatCounter: st-gc = banner seen, skipgc='t' = its own opt-out
 const perMin=()=>S.rate2/S.rmin;
 const sv=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v};
+// ACSM walking: VO2 = 3.5 + 0.1·speed (m/min, flat), ~5 kcal per litre O2, over steps/cadence minutes; stride = height × .415 (m) / .413 (f)
+const kcal=l=>{const B=S.body;if(!B)return 0;const c=Math.min(200,Math.max(40,!l.manual&&l.mins?l.steps/l.mins:S.paced?perMin():100));
+  return B.w*.005*l.steps*(3.5/c+.1*B.h/100*(B.sex==='m'?.415:.413))};
+const okBody=b=>b&&b.h>=100&&b.h<=250&&b.w>=30&&b.w<=300?{sex:b.sex==='m'?'m':'f',h:+b.h,w:+b.w,u:b.u==='imp'?'imp':'met'}:null;
+S.body=okBody(S.body);
+const ftIn=cm=>{let i=Math.round(cm/2.54),f=Math.floor(i/12);return[f,i-f*12]};
+const hTxt=B=>B.u==='imp'?ftIn(B.h).join(' ft ')+' in':Math.round(B.h)+' cm', wTxt=B=>B.u==='imp'?Math.round(B.w*2.20462)+' lb':Math.round(B.w*10)/10+' kg';
+let calEd=false,dU='met',dSex='';// draft while the details form is open
 const setRmin=v=>{const pm=perMin();S.rmin=v;S.rate2=Math.min(300*v,Math.max(1,Math.round(pm*v)));save();render()};
 
 const MODES={min:{max:600,s:1,b:5,quick:[5,10,15,20,30,45,60],unit:'minutes',one:'minute'},
@@ -295,6 +324,11 @@ function render(){
   const left=Math.max(0,S.goal-steps);
   $('tLeft').textContent=fmt(left);
   $('tLeftMin').textContent=S.paced?fmt(Math.ceil(left/perMin())):'–';
+  const B=S.body;$('kcalSt').hidden=!B;$('tKcal').textContent=fmt(today.reduce((s,l)=>s+kcal(l),0));
+  $('needCal').hidden=!!B||!S.setup;
+  $('calForm').hidden=!calEd;$('calEdit').hidden=!B||calEd;$('calDel').hidden=!B;$('calAdd').hidden=!!B||calEd;
+  $('calSum').textContent=B?(B.sex==='m'?'Male':'Female')+', '+hTxt(B)+', '+wTxt(B)+'. Calories show next to your steps.':'Add your sex, height and weight to see roughly how many calories your walks burn.';
+  $('calSum').hidden=calEd&&!!B;
   const pct=Math.min(1,steps/S.goal);
   $('arc').style.strokeDashoffset=String(540.35*(1-pct));
   const list=$('list');list.textContent='';
@@ -305,6 +339,7 @@ function render(){
     const w=document.createElement('span');w.className='w';
     const b=document.createElement('b');b.textContent=fmt(l.steps)+' steps';
     w.append(b,document.createTextNode(l.manual?' · entered by hand':' · '+l.mins+' min'));
+    if(B){const k=document.createElement('span');k.style.whiteSpace='nowrap';k.textContent=' · '+fmt(kcal(l))+' kcal';w.append(k)}
     const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','Delete this walk');
     x.addEventListener('click',()=>del(l.id));
     li.append(t,w,x);list.appendChild(li);
@@ -345,8 +380,8 @@ function getMins(){let m=parseInt($('mins').value,10);if(!(m>0))m=0;return Math.
 function setMins(m){$('mins').value=Math.max(0,Math.min(MODES[mode].max,m));updatePv()}
 function updatePv(){
   const m=getMins();$('mins').classList.toggle('long',mode==='min'&&m>99);$('unit').textContent=mode==='min'&&m===1?'minute':MODES[mode].unit;$('save').disabled=!m;
-  if(mode==='st')$('pvWrap').innerHTML='Adds <b id="pv">'+fmt(m)+'</b> steps';
-  else $('pvWrap').innerHTML='≈ <b id="pv">'+fmt(m*perMin())+'</b> steps';
+  const st=mode==='st'?m:m*perMin(),kc=S.body&&m?' · <b>'+fmt(kcal(mode==='st'?{steps:m,manual:true}:{steps:st,mins:m}))+'</b> kcal':'';
+  $('pvWrap').innerHTML=(mode==='st'?'Adds <b id="pv">':'≈ <b id="pv">')+fmt(st)+'</b> steps'+kc;
   for(const c of $('chips').children)c.classList.toggle('on',+c.dataset.m===m);
 }
 
@@ -385,6 +420,25 @@ $('save').addEventListener('click',()=>{
   S.logs.push(entry);save();render();closeSheet();
   toast(fmt(entry.steps)+' steps logged',()=>{S.logs=S.logs.filter(l=>l.id!==entry.id);save();render()});
 });
+// calories details form: shown in the user's units, stored metric
+function fillCal(u,h,w){dU=u;const I=u==='imp';$('uMet').setAttribute('aria-pressed',String(!I));$('uImp').setAttribute('aria-pressed',String(I));
+  $('hBw').hidden=!I;$('hAu').textContent=I?'ft':'cm';$('wtU').textContent=I?'lb':'kg';$('hA').classList.toggle('sm',I);
+  $('hA').setAttribute('aria-label',I?'Height, feet':'Height in centimetres');$('wt').setAttribute('aria-label','Weight in '+(I?'pounds':'kilograms'));
+  const f=h?ftIn(h):['',''];$('hA').value=h?(I?f[0]:Math.round(h)):'';$('hB').value=h?f[1]:'';$('wt').value=w?(I?Math.round(w*2.20462):Math.round(w*10)/10):''}
+function readCal(){const n=id=>parseFloat($(id).value.replace(',','.')),I=dU==='imp';
+  return{h:I?(n('hA')*12+(n('hB')||0))*2.54:n('hA'),w:I?n('wt')/2.20462:n('wt')}}
+const setSex=s=>{dSex=s;$('sxF').setAttribute('aria-pressed',String(s==='f'));$('sxM').setAttribute('aria-pressed',String(s==='m'))};
+const openCal=()=>{const B=S.body;calEd=true;setSex(B?B.sex:'');fillCal(B?B.u:'met',B&&B.h,B&&B.w);$('calMsg').textContent='';render();$('cal').scrollIntoView({behavior:'smooth',block:'start'});$('uMet').focus({preventScroll:true})};
+$('calAdd').addEventListener('click',openCal);$('calEdit').addEventListener('click',openCal);
+$('ncGo').addEventListener('click',openCal);
+$('calCancel').addEventListener('click',()=>{calEd=false;render();$(S.body?'calEdit':'calAdd').focus()});
+for(const[id,u]of[['uMet','met'],['uImp','imp']])$(id).addEventListener('click',()=>{if(dU===u)return;const r=readCal();fillCal(u,r.h>0&&r.h,r.w>0&&r.w)});
+$('sxF').addEventListener('click',()=>setSex('f'));$('sxM').addEventListener('click',()=>setSex('m'));
+for(const id of['hA','hB','wt'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('calSave').click()});
+$('calSave').addEventListener('click',()=>{const r=readCal(),b=okBody({sex:dSex,...r,u:dU}),I=dU==='imp';
+  $('calMsg').textContent=!dSex?'Pick female or male. It sets how long your stride is.':!(r.h>=100&&r.h<=250)?'Height should be between '+(I?'3 ft 4 in and 8 ft 2 in':'100 and 250 cm')+'.':!b?'Weight should be between '+(I?'66 and 660 lb':'30 and 300 kg')+'.':'';
+  if(!b||!dSex)return;const had=!!S.body;S.body=b;calEd=false;save();render();$('calEdit').focus();toast(had?'Details updated':'Calories are on')});
+$('calDel').addEventListener('click',()=>{const old=S.body;S.body=null;calEd=false;save();render();$('calAdd').focus();toast('Details removed',()=>{S.body=old;save();render()})});
 $('undo').addEventListener('click',()=>{if(last){last();last=null}$('toast').classList.remove('show')});
 $('toBackup').addEventListener('click',e=>{e.preventDefault();$('backup').open=true;$('backup').scrollIntoView({behavior:'smooth',block:'start'});$('backup').querySelector('summary').focus({preventScroll:true})});
 let nt;
@@ -428,7 +482,7 @@ $('doImp').addEventListener('click',()=>{
     if(!p||!Array.isArray(p.logs))throw 0;
     const logs=p.logs.filter(l=>l&&typeof l.ts==='number'&&typeof l.steps==='number'&&typeof l.mins==='number').map(l=>({id:String(l.id||l.ts),ts:l.ts,mins:Math.round(l.mins),steps:Math.round(l.steps),...(l.manual?{manual:true}:{})}));
     const rm=Math.min(10,Math.max(1,Math.round(+p.rmin||2)));
-    S={rmin:rm,rate2:Math.min(300*rm,Math.max(1,Math.round(+p.rate2||82.5*rm))),goal:Math.min(20000,Math.max(2000,+p.goal||10000)),logs,locked:true,setup:true,paced:p.paced!==false};
+    S={rmin:rm,rate2:Math.min(300*rm,Math.max(1,Math.round(+p.rate2||82.5*rm))),goal:Math.min(20000,Math.max(2000,+p.goal||10000)),logs,locked:true,setup:true,paced:p.paced!==false,body:okBody(p.body)};calEd=false;
     save();render();$('impMsg').textContent='Restored '+logs.length+' walks.';$('imp').value='';
   }catch(e){$('impMsg').textContent="That doesn't look like a backup from this page."}
 });
@@ -436,7 +490,7 @@ const wipes=[[$('wipe'),'Delete all data','Tap again to delete everything'],[$('
 let wt;const disarm=()=>{clearTimeout(wt);for(const[b,t]of wipes){b.classList.remove('arm');b.textContent=t}};
 for(const[b,,a]of wipes)b.addEventListener('click',()=>{
   if(!b.classList.contains('arm')){disarm();b.classList.add('arm');b.textContent=a;wt=setTimeout(disarm,6000);return}
-  disarm();const old=S,og=ls('st-gc'),os=ls('skipgc');S=DEF();peek=choice=paceOpen=false;window.scrollTo(0,0);try{localStorage.removeItem(KEY)}catch(e){}
+  disarm();const old=S,og=ls('st-gc'),os=ls('skipgc');S=DEF();peek=choice=paceOpen=calEd=false;window.scrollTo(0,0);try{localStorage.removeItem(KEY)}catch(e){}
   ls('st-gc',null);ls('skipgc',null);// ask about counting again after setup
   $('backup').open=false;$('impMsg').textContent='';render();$('suT').focus();
   toast('All data deleted',()=>{S=old;save();ls('st-gc',og);ls('skipgc',os);render()});
