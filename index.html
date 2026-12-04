@@ -313,7 +313,8 @@ function walkKcal({steps,weight_kg:w,height_cm:h,age_years:a,sex,walking_minutes
     paceOut:given&&steps>0&&(d/wm<50||d/wm>100)}}
 const fl=n=>Math.floor(n).toLocaleString('en-US');// calories always round down
 const kcalOf=(steps,mins)=>{const B=S.body;return B&&walkKcal({steps,weight_kg:B.w,height_cm:B.h,age_years:B.age,sex:B.sex==='m'?'male':'female',walking_minutes:mins,step_length_m_override:B.sl})};
-const kcalL=l=>kcalOf(l.steps,l.manual?0:l.mins);
+const kcalL=l=>kcalOf(l.steps,l.mins);// hand-entered steps have mins from the pace, or 0 (older ones, or no pace)
+const stMin=s=>S.paced&&s>0?Math.max(1,Math.round(s/perMin())):0;
 const okBody=b=>b&&b.h>=100&&b.h<=250&&b.w>=30&&b.w<=300?{sex:b.sex==='m'?'m':'f',h:+b.h,w:+b.w,u:b.u==='imp'?'imp':'met',
   ...(b.age>=13&&b.age<=110?{age:Math.round(b.age)}:{}),...(b.sl>=.3&&b.sl<=1.3?{sl:+b.sl}:{})}:null;// age, sl (m) optional: older saves lack them
 S.body=okBody(S.body);
@@ -363,7 +364,7 @@ gross kcal      = net + resting</pre>
 <h3>Today's values</h3><ul><li>Steps: ${fmt(steps)}</li><li>Step length: ${r0.step_length_m.toFixed(3)} m (${B.sl?'measured by you':'estimated from your height'})</li><li>Distance: ${n1(d)} m</li><li>Weight: ${n1(B.w)} kg (your latest)</li><li>Height: ${n1(B.h)} cm</li>
 <li>Minutes: ${n1(mn)}${est?' ('+n1(giv)+' logged, '+n1(mn-giv)+' estimated at 4.5 km/h)':''}</li><li>BMR: ${B.age?r0.bmr_kcal_day.toLocaleString('en-US',{maximumFractionDigits:2})+' kcal/day, age '+B.age:'add your age'}</li>
 <li>Net: ${fl(net)} kcal${B.age?' · resting: '+fl(sum('rest_kcal'))+' kcal · gross: '+fl(net+sum('rest_kcal'))+' kcal':''}</li></ul>
-<h3>Assumptions</h3><ul><li>Flat ground, no incline.</li><li>4.5 km/h (75 m/min) when a walk has no minutes, like steps entered by hand.</li><li>Step length estimated from height unless you measured it.</li><li>Rounded down, never up. No bonuses or multipliers.</li><li>The resting 3.5 ml/kg/min of the full ACSM equation is left out, as it overestimates resting burn. Only the net number should be added to a daily burn that already includes BMR.</li><li>The walking equation is validated for 50–100 m/min (3–6 km/h).</li></ul>
+<h3>Assumptions</h3><ul><li>Flat ground, no incline.</li><li>Steps entered by hand get minutes from your pace. Without a pace, 4.5 km/h (75 m/min) is used.</li><li>Step length estimated from height unless you measured it.</li><li>Rounded down, never up. No bonuses or multipliers.</li><li>The resting 3.5 ml/kg/min of the full ACSM equation is left out, as it overestimates resting burn. Only the net number should be added to a daily burn that already includes BMR.</li><li>The walking equation is validated for 50–100 m/min (3–6 km/h).</li></ul>
 <p><b>Tip:</b> Measure your step length: walk 10 normal steps, measure the distance with a tape, divide by 10, and enter it in settings. This is the biggest accuracy improvement.</p>
 <h3>Sources</h3><ul><li>ACSM's Guidelines for Exercise Testing and Prescription, metabolic equation for walking</li><li>Mifflin MD, St Jeor ST et al. (1990), Am J Clin Nutr: BMR equation</li><li>Byrne NM et al. (2005), Med Sci Sports Exerc: why the 3.5 ml/kg/min resting value is not used</li></ul>`}
   $('needCal').hidden=!!B||!S.setup;
@@ -379,7 +380,7 @@ gross kcal      = net + resting</pre>
     const t=document.createElement('span');t.className='t';t.textContent=new Date(l.ts).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
     const w=document.createElement('span');w.className='w';
     const b=document.createElement('b');b.textContent=fmt(l.steps)+' steps';
-    w.append(b,document.createTextNode(l.manual?' · entered by hand':' · '+l.mins+' min'));
+    w.append(b,document.createTextNode(l.manual?' · '+(l.mins?'≈'+l.mins+' min, ':'')+'entered by hand':' · '+l.mins+' min'));
     if(B){const k=document.createElement('span');k.style.whiteSpace='nowrap';const r=kcalL(l);k.textContent=' · '+fl(r.net_walk_kcal)+' kcal';w.append(k);
       if(r.paceOut){const n=document.createElement('small');n.className='pn';n.style.display='block';n.textContent='Pace outside validated range; estimate less reliable.';w.append(n)}}
     const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','Delete this walk');
@@ -422,8 +423,8 @@ function getMins(){let m=parseInt($('mins').value,10);if(!(m>0))m=0;return Math.
 function setMins(m){$('mins').value=Math.max(0,Math.min(MODES[mode].max,m));updatePv()}
 function updatePv(){
   const m=getMins();$('mins').classList.toggle('long',mode==='min'&&m>99);$('unit').textContent=mode==='min'&&m===1?'minute':MODES[mode].unit;$('save').disabled=!m;
-  const st=mode==='st'?m:m*perMin(),r=S.body&&m&&kcalOf(Math.round(st),mode==='st'?0:m),kc=r?' · <b>'+fl(r.net_walk_kcal)+'</b> extra kcal'+(r.paceOut?'<br><small class="hint pn">Pace outside validated range; estimate less reliable.</small>':''):'';
-  $('pvWrap').innerHTML=(mode==='st'?'Adds <b id="pv">':'≈ <b id="pv">')+fmt(st)+'</b> steps'+kc;
+  const st=mode==='st'?m:m*perMin(),r=S.body&&m&&kcalOf(Math.round(st),mode==='st'?stMin(m):m),sm=mode==='st'&&stMin(m),kc=r?' · <b>'+fl(r.net_walk_kcal)+'</b> extra kcal'+(r.paceOut?'<br><small class="hint pn">Pace outside validated range; estimate less reliable.</small>':''):'';
+  $('pvWrap').innerHTML=(mode==='st'?'Adds <b id="pv">':'≈ <b id="pv">')+fmt(st)+'</b> steps'+(sm?' · ≈<b>'+fmt(sm)+'</b> min':'')+kc;
   for(const c of $('chips').children)c.classList.toggle('on',+c.dataset.m===m);
 }
 
@@ -458,7 +459,7 @@ $('mins').addEventListener('input',updatePv);
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMins(+b.dataset.m)});
 $('save').addEventListener('click',()=>{
   const m=getMins();if(!m)return;
-  const entry={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),ts:Date.now(),...(mode==='st'?{mins:0,steps:m,manual:true}:{mins:m,steps:Math.round(m*perMin())})};
+  const entry={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),ts:Date.now(),...(mode==='st'?{mins:stMin(m),steps:m,manual:true}:{mins:m,steps:Math.round(m*perMin())})};
   S.logs.push(entry);save();render();closeSheet();
   toast(fmt(entry.steps)+' steps logged',()=>{S.logs=S.logs.filter(l=>l.id!==entry.id);save();render()});
 });
