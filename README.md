@@ -9,6 +9,8 @@ A free web app for counting steps when your phone or watch misses them: walking 
 - Today's progress ring, today's walks (delete + undo), and the last 7 days.
 - Your log stays on your device (browser localStorage); nothing is sent anywhere. Clearing your browsing data (or Safari, after about a week without a visit) deletes it, so use **Backup and restore** now and then to copy it out; paste it back to restore.
 
+Coming next: see [FEATURES.md](FEATURES.md).
+
 Everything is in `index.html`: no build step, no dependencies. Serve it locally (e.g. `npx live-server`) or open it in a browser.
 
 ## License
