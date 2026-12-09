@@ -144,34 +144,36 @@ body.peeking .wrap{padding-bottom:110px}
 .gcbar{flex-wrap:wrap;z-index:12}body.gcing .setup{padding-bottom:200px}.gcbar span{flex:1 1 260px}.gcbar .btns{display:flex;gap:8px;margin-left:auto}
 .gcbar .save,.gcbar .ghost{width:auto;height:44px;padding:0 16px;font-size:15px}
 body.gcing #app{padding-bottom:170px}body.gcing .toast{bottom:auto;top:20px;transform:translate(-50%,-150%)}body.gcing .toast.show{transform:translate(-50%,0)}.open .gcbar{display:none}
+.lsel{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 2px 0 10px;margin-bottom:6px;border:1px solid var(--line);border-radius:12px;color:var(--mute)}.lsel svg{width:15px;height:15px;flex:none}.lsel select{height:34px;border:0;background:none;color:var(--ink);font:700 13px Archivo,system-ui,sans-serif;cursor:pointer}
+.langs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 16px;color:var(--mute)}.langs>svg{width:18px;height:18px;margin-right:2px}.langs button{height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:none;color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}.langs button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap" id="app">
   <div class="top">
-    <div><h1>Step tracker</h1><p class="tag"><a href="#about">Count your steps for a few minutes, once. Then log walking minutes and get steps at your own pace.</a></p><p class="sub" id="today"></p></div>
-    <p class="note">Saved only on<br>this device.<br><b>Your walks never<br>leave it.</b><br><a href="#backup" id="toBackup" class="bkb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m-4.5-4.5L12 14l4.5-4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Back up</a><br><button class="ghost del" id="wipeTop">Delete all</button></p>
+    <div><h1 data-i="h1">Step tracker</h1><p class="tag"><a href="#about" data-i="tag">Count your steps for a few minutes, once. Then log walking minutes and get steps at your own pace.</a></p><p class="sub" id="today"></p></div>
+    <p class="note"><label class="lsel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/></svg><select id="lang" data-il="langA" aria-label="Language"></select></label><br><span data-i="note">Saved only on<br>this device.<br><b>Your walks never<br>leave it.</b></span><br><a href="#backup" id="toBackup" class="bkb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m-4.5-4.5L12 14l4.5-4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span data-i="bk">Back up</span></a><br><button class="ghost del" id="wipeTop">Delete all</button></p>
   </div>
 
-  <div class="dnav"><button id="dPrev" aria-label="Previous day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div aria-live="polite"><b id="dLbl">Today</b><button id="dToday">Back to today</button></div><button id="dNext" aria-label="Next day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="dnav"><button id="dPrev" data-il="prevD" aria-label="Previous day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div aria-live="polite"><b id="dLbl">Today</b><button id="dToday" data-i="toToday">Back to today</button></div><button id="dNext" data-il="nextD" aria-label="Next day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div class="dial" id="dial" aria-label="Today's progress">
     <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" fill="none" stroke="var(--line)" stroke-width="16"/><circle id="arc" cx="100" cy="100" r="86" fill="none" stroke="var(--acc)" stroke-width="16" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35" style="transition:stroke-dashoffset .5s ease"/></svg>
     <div class="mid"><div class="big" id="tSteps">0</div><small id="tGoal">of 10,000 steps</small></div>
   </div>
   <div class="stats">
-    <div><b id="tMin">0</b>minutes</div>
-    <div><b id="tLeft">0</b>to go</div>
-    <div><b id="tLeftMin">0</b>min left</div>
-    <div id="kcalSt" class="kc" hidden><b id="tKcal">0</b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.6 3.2 2.3 5 4 6.9 1.6 1.8 3 3.6 3 6.4A7 7 0 0 1 5 15.3c0-2.6 1.2-4.4 2.6-5.7.2 1.9 1 3.2 2.4 3.9C9.6 9.6 10.4 5.4 12 2Z"/></svg>extra kcal</div>
+    <div><b id="tMin">0</b><span data-i="sMin">minutes</span></div>
+    <div><b id="tLeft">0</b><span data-i="sLeft">to go</span></div>
+    <div><b id="tLeftMin">0</b><span data-i="sLeftMin">min left</span></div>
+    <div id="kcalSt" class="kc" hidden><b id="tKcal">0</b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.6 3.2 2.3 5 4 6.9 1.6 1.8 3 3.6 3 6.4A7 7 0 0 1 5 15.3c0-2.6 1.2-4.4 2.6-5.7.2 1.9 1 3.2 2.4 3.9C9.6 9.6 10.4 5.4 12 2Z"/></svg><span data-i="sKcal">extra kcal</span></div>
   </div>
 
   <div class="logs">
-    <button class="logbtn" id="logMin" aria-haspopup="dialog"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Log time</div></button>
-    <button class="logbtn" id="logSt" aria-haspopup="dialog"><div><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="8" cy="15" rx="3.4" ry="5.6"/><ellipse cx="16" cy="8.5" rx="3.4" ry="5.6"/></svg>Log steps</div></button>
+    <button class="logbtn" id="logMin" aria-haspopup="dialog"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i="logT">Log time</span></div></button>
+    <button class="logbtn" id="logSt" aria-haspopup="dialog"><div><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="8" cy="15" rx="3.4" ry="5.6"/><ellipse cx="16" cy="8.5" rx="3.4" ry="5.6"/></svg><span data-i="logS">Log steps</span></div></button>
   </div>
-  <p class="needpace" id="needPace" hidden>Log time needs your pace. <button id="npGo">Set your pace</button></p>
-  <p class="needpace" id="needCal" hidden>See calories burned. <button id="ncGo">Add your details</button></p>
+  <p class="needpace" id="needPace" hidden><span data-i="npT">Log time needs your pace.</span> <button id="npGo" data-i="setPace">Set your pace</button></p>
+  <p class="needpace" id="needCal" hidden><span data-i="ncT">See calories burned.</span> <button id="ncGo" data-i="addDet">Add your details</button></p>
 
   <div class="cols"><div class="col">
   <section class="card">
@@ -180,105 +182,106 @@ body.gcing #app{padding-bottom:170px}body.gcing .toast{bottom:auto;top:20px;tran
   </section>
 
   <section class="card">
-    <h2>Last 7 days</h2>
+    <h2 data-i="week7">Last 7 days</h2>
     <div class="bars" id="week"></div>
   </section>
   </div><div class="col">
 
   <section class="card">
-    <div class="head"><h2>Your pace</h2><button class="lock" id="lock" aria-pressed="true"></button></div>
+    <div class="head"><h2 data-i="paceH">Your pace</h2><button class="lock" id="lock" aria-pressed="true"></button></div>
     <p class="lockhint" id="lockHint" aria-live="polite"></p>
-    <label class="row" for="rmin">Minutes you counted <input class="num sl" id="rminOut" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Minutes you counted" value="2"></label>
-    <p class="hint">How long you walked while counting your steps.</p>
+    <label class="row" for="rmin"><span data-i="cnt">Minutes you counted</span> <input class="num sl" id="rminOut" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-il="cnt" aria-label="Minutes you counted" value="2"></label>
+    <p class="hint" data-i="cntHint">How long you walked while counting your steps.</p>
     <div class="sl"><input type="range" id="rmin" min="1" max="10" step="1" value="2"></div>
-    <label class="row" for="rate" style="margin-top:10px"><span id="rateLbl">Steps in 2 minutes</span> <input class="num sl" id="rateOut" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Steps you counted" value="165"></label>
+    <label class="row" for="rate" style="margin-top:10px"><span id="rateLbl">Steps in 2 minutes</span> <input class="num sl" id="rateOut" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-il="stCnt" aria-label="Steps you counted" value="165"></label>
     <p class="hint" id="rateHint">About 83 steps per minute</p>
     <div class="sl"><input type="range" id="rate" min="80" max="300" step="1" value="165"></div>
-    <label class="row" for="goal" style="margin-top:10px">Daily goal <input class="num sl" id="goalOut" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Daily goal in steps" value="10,000"></label>
+    <label class="row" for="goal" style="margin-top:10px"><span data-i="goalL">Daily goal</span> <input class="num sl" id="goalOut" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-il="goalA" aria-label="Daily goal in steps" value="10,000"></label>
     <p class="hint" id="goalHint"></p>
     <div class="sl"><input type="range" id="goal" min="2000" max="20000" step="500" value="10000"></div>
-    <p class="hint">Changing your pace only affects walks you log from now on.</p>
+    <p class="hint" data-i="paceNote">Changing your pace only affects walks you log from now on.</p>
   </section>
 
   <section class="card" id="cal">
-    <div class="head"><h2>Calories</h2><button class="lock" id="calEdit">Edit</button></div>
+    <div class="head"><h2 data-i="calH">Calories</h2><button class="lock" id="calEdit" data-i="edit">Edit</button></div>
     <p class="hint" id="calSum"></p>
-    <button class="save" id="calAdd">Add your details</button>
+    <button class="save" id="calAdd" data-i="addDet">Add your details</button>
     <div id="calRes" hidden>
       <p class="kbig"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.6 3.2 2.3 5 4 6.9 1.6 1.8 3 3.6 3 6.4A7 7 0 0 1 5 15.3c0-2.6 1.2-4.4 2.6-5.7.2 1.9 1 3.2 2.4 3.9C9.6 9.6 10.4 5.4 12 2Z"/></svg><b id="cNet">0</b> kcal</p>
       <p class="klbl" id="kLbl">Extra calories burned by walking today</p>
       <p class="hint" id="cGross"></p>
-      <p class="hint pn" id="cPace" hidden>Pace outside validated range; estimate less reliable.</p>
-      <details class="how"><summary>How is this calculated?</summary><div id="cHow"></div></details>
+      <p class="hint pn" id="cPace" data-i="paceOut" hidden>Pace outside validated range; estimate less reliable.</p>
+      <details class="how"><summary data-i="howQ">How is this calculated?</summary><div id="cHow"></div></details>
     </div>
     <div class="cf" id="calForm" hidden>
-      <div class="seg" role="group" aria-label="Units"><button id="uMet" aria-pressed="true">Metric</button><button id="uImp" aria-pressed="false">Imperial</button></div>
-      <div class="seg" role="group" aria-label="Sex"><button id="sxF" aria-pressed="false">Female</button><button id="sxM" aria-pressed="false">Male</button></div>
-      <div class="row"><span>Height</span><span><input class="num" id="hA" type="text" inputmode="numeric" autocomplete="off" aria-label="Height in centimetres"><span class="u" id="hAu">cm</span><span id="hBw" hidden><input class="num sm" id="hB" type="text" inputmode="numeric" autocomplete="off" aria-label="Height, inches"><span class="u">in</span></span></span></div>
-      <div class="row"><span>Weight</span><span><input class="num" id="wt" type="text" inputmode="decimal" autocomplete="off" aria-label="Weight in kilograms"><span class="u" id="wtU">kg</span></span></div>
-      <div class="row"><span>Age</span><span><input class="num" id="age" type="text" inputmode="numeric" autocomplete="off" aria-label="Age in years"><span class="u">yrs</span></span></div>
-      <div class="row"><span>Step length <small class="opt">optional</small></span><span><input class="num" id="slIn" type="text" inputmode="decimal" autocomplete="off" aria-label="Step length in centimetres"><span class="u" id="slU">cm</span></span></div>
-      <p class="hint">Measure it: walk 10 normal steps, measure the distance with a tape and divide by 10. Leave it empty to estimate it from your height.</p>
+      <div class="seg" role="group" data-il="units" aria-label="Units"><button id="uMet" aria-pressed="true" data-i="met">Metric</button><button id="uImp" aria-pressed="false" data-i="imp">Imperial</button></div>
+      <div class="seg" role="group" data-il="sexA" aria-label="Sex"><button id="sxF" aria-pressed="false" data-i="fem">Female</button><button id="sxM" aria-pressed="false" data-i="male">Male</button></div>
+      <div class="row"><span data-i="hgt">Height</span><span><input class="num" id="hA" type="text" inputmode="numeric" autocomplete="off" aria-label="Height in centimetres"><span class="u" id="hAu">cm</span><span id="hBw" hidden><input class="num sm" id="hB" type="text" inputmode="numeric" autocomplete="off" data-il="hInA" aria-label="Height, inches"><span class="u">in</span></span></span></div>
+      <div class="row"><span data-i="wgt">Weight</span><span><input class="num" id="wt" type="text" inputmode="decimal" autocomplete="off" aria-label="Weight in kilograms"><span class="u" id="wtU">kg</span></span></div>
+      <div class="row"><span data-i="age">Age</span><span><input class="num" id="age" type="text" inputmode="numeric" autocomplete="off" data-il="ageA" aria-label="Age in years"><span class="u" data-i="yrs">yrs</span></span></div>
+      <div class="row"><span><span data-i="sl">Step length</span> <small class="opt" data-i="opt">optional</small></span><span><input class="num" id="slIn" type="text" inputmode="decimal" autocomplete="off" aria-label="Step length in centimetres"><span class="u" id="slU">cm</span></span></div>
+      <p class="hint" data-i="measure">Measure it: walk 10 normal steps, measure the distance with a tape and divide by 10. Leave it empty to estimate it from your height.</p>
       <p class="hint" id="calMsg" aria-live="polite"></p>
-      <button class="save" id="calSave">Show my calories</button>
-      <div class="acts"><button class="ghost" id="calCancel">Cancel</button><button class="ghost del" id="calDel">Remove my details</button></div>
-      <p class="hint" style="margin:12px 0 0">A conservative estimate from the ACSM walking equation, on flat ground. Saved only on this device, like your walks.</p>
+      <button class="save" id="calSave" data-i="showCal">Show my calories</button>
+      <div class="acts"><button class="ghost" id="calCancel" data-i="cancel">Cancel</button><button class="ghost del" id="calDel" data-i="rmDet">Remove my details</button></div>
+      <p class="hint" style="margin:12px 0 0" data-i="acsm">A conservative estimate from the ACSM walking equation, on flat ground. Saved only on this device, like your walks.</p>
     </div>
   </section>
 
   </div>
   <section class="card bk">
     <details id="backup">
-      <summary><span class="bki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m-4.5-4.5L12 14l4.5-4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span>Backup and restore</summary>
-      <p class="warn"><b>Your log lives only in this browser.</b> There's no account and <b>your walks are never stored online or sent anywhere</b>, so <b>there's no other copy</b>. <b>Clearing your browsing data</b> (cookies, site data) deletes it, and Safari can too if you don't open this page for about a week.</p>
-      <p class="hint"><b>Copy your data now and then</b> and keep it somewhere safe, like a note or an email to yourself. Paste it back here to restore it.</p>
-      <button class="ghost" id="copy">Copy my data</button>
-      <textarea id="imp" placeholder="Paste backup here"></textarea>
-      <button class="ghost" id="doImp">Restore from pasted backup</button>
+      <summary><span class="bki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m-4.5-4.5L12 14l4.5-4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span><span data-i="bkH">Backup and restore</span></summary>
+      <p class="warn" data-i="warn"><b>Your log lives only in this browser.</b> There's no account and <b>your walks are never stored online or sent anywhere</b>, so <b>there's no other copy</b>. <b>Clearing your browsing data</b> (cookies, site data) deletes it, and Safari can too if you don't open this page for about a week.</p>
+      <p class="hint" data-i="bkHint"><b>Copy your data now and then</b> and keep it somewhere safe, like a note or an email to yourself. Paste it back here to restore it.</p>
+      <button class="ghost" id="copy" data-i="copy">Copy my data</button>
+      <textarea id="imp" data-ip="pasteP" placeholder="Paste backup here"></textarea>
+      <button class="ghost" id="doImp" data-i="restore">Restore from pasted backup</button>
       <p class="hint" id="impMsg" aria-live="polite"></p>
       <div class="wipe"><button class="ghost del" id="wipe">Delete all data</button>
-      <p class="hint" style="margin-top:8px">Removes every walk, your pace and your calorie details from this device, and you'll set your pace again. <b>Copy your data first</b> if you might want it back.</p></div>
+      <p class="hint" style="margin-top:8px" data-i="wipeHint">Removes every walk, your pace and your calorie details from this device, and you'll set your pace again. <b>Copy your data first</b> if you might want it back.</p></div>
     </details>
   </section>
   </div>
-  <section class="hint about" id="about"><h2>Steps from walking minutes</h2><p>Phones and watches often miss steps when you walk indoors, on a treadmill or with your phone on the desk. Count your steps for a couple of minutes once and Step Tracker learns your pace. After that, log how many minutes you walked and it works out the steps. Free, no sign-up, no ads.</p></section>
-  <p class="hint priv">Privacy: your walks never leave this device. We count anonymous visits and countries with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>: no cookies, no IP addresses stored, nothing that identifies you.<br><span id="gcSt"></span><br><button class="ghost" id="gcTog"></button></p>
+  <section class="hint about" id="about"><h2 data-i="aboutH">Steps from walking minutes</h2><p data-i="aboutP">Phones and watches often miss steps when you walk indoors, on a treadmill or with your phone on the desk. Count your steps for a couple of minutes once and Step Tracker learns your pace. After that, log how many minutes you walked and it works out the steps. Free, no sign-up, no ads.</p></section>
+  <p class="hint priv"><span data-i="priv">Privacy: your walks never leave this device. We count anonymous visits and countries with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>: no cookies, no IP addresses stored, nothing that identifies you.</span><br><span id="gcSt"></span><br><button class="ghost" id="gcTog"></button></p>
 </div>
 
 <div class="setup" id="setup" role="dialog" aria-modal="true" aria-labelledby="suT" hidden><div class="wrap">
-  <h1 id="suT" tabindex="-1">Set your pace</h1>
-  <p class="sub">Log time turns your walking minutes into steps using your pace, so set it to match how you walk.</p>
+  <div class="langs" role="group" id="suLang" data-il="langA" aria-label="Language"></div>
+  <h1 id="suT" tabindex="-1" data-i="setPace">Set your pace</h1>
+  <p class="sub" data-i="suSub">Log time turns your walking minutes into steps using your pace, so set it to match how you walk.</p>
   <section class="card">
-    <label class="row" for="suRmin">Minutes you counted <input class="num sl" id="suRminOut" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Minutes you counted" value="2"></label>
-    <p class="hint">Walk at your usual pace for a few minutes and count your steps. Set how long you walked here, then the steps you counted below.</p>
+    <label class="row" for="suRmin"><span data-i="cnt">Minutes you counted</span> <input class="num sl" id="suRminOut" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-il="cnt" aria-label="Minutes you counted" value="2"></label>
+    <p class="hint" data-i="suHint">Walk at your usual pace for a few minutes and count your steps. Set how long you walked here, then the steps you counted below.</p>
     <input type="range" id="suRmin" min="1" max="10" step="1" value="2">
-    <label class="row" for="suRate" style="margin-top:10px"><span id="suRateLbl">Steps in 2 minutes</span> <input class="num sl" id="suRateOut" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Steps you counted" value="165"></label>
+    <label class="row" for="suRate" style="margin-top:10px"><span id="suRateLbl">Steps in 2 minutes</span> <input class="num sl" id="suRateOut" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-il="stCnt" aria-label="Steps you counted" value="165"></label>
     <p class="hint" id="suRateHint"></p>
     <input type="range" id="suRate" min="80" max="300" step="1" value="165">
-    <label class="row" for="suGoal" style="margin-top:10px">Daily goal <input class="num sl" id="suGoalOut" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Daily goal in steps" value="10,000"></label>
+    <label class="row" for="suGoal" style="margin-top:10px"><span data-i="goalL">Daily goal</span> <input class="num sl" id="suGoalOut" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-il="goalA" aria-label="Daily goal in steps" value="10,000"></label>
     <p class="hint" id="suGoalHint"></p>
     <input type="range" id="suGoal" min="2000" max="20000" step="500" value="10000">
   </section>
-  <button class="save" id="suGo">Start tracking</button>
-  <p class="hint" style="text-align:center;margin-top:10px">You can change these later.</p>
+  <button class="save" id="suGo" data-i="start">Start tracking</button>
+  <p class="hint" style="text-align:center;margin-top:10px" data-i="later">You can change these later.</p>
   <button class="peek" id="suPeek">Take a look around first</button>
 </div></div>
 
 <div class="setup" id="choice" role="dialog" aria-modal="true" aria-labelledby="chT" hidden><div class="wrap">
-  <h2 id="chT" tabindex="-1">How do you want to start?</h2>
-  <p class="sub">Log time turns minutes into steps, so it needs your walking pace. Or start by logging steps you counted yourself, and set your pace later.</p>
-  <button class="save" id="chPace">Set my pace</button>
-  <button class="ghost" id="chSteps">Just log steps for now</button>
-  <button class="peek" id="chBack">Keep looking</button>
+  <h2 id="chT" tabindex="-1" data-i="chT">How do you want to start?</h2>
+  <p class="sub" data-i="chSub">Log time turns minutes into steps, so it needs your walking pace. Or start by logging steps you counted yourself, and set your pace later.</p>
+  <button class="save" id="chPace" data-i="chPace">Set my pace</button>
+  <button class="ghost" id="chSteps" data-i="chSteps">Just log steps for now</button>
+  <button class="peek" id="chBack" data-i="chBack">Keep looking</button>
 </div></div>
 
-<div class="peekbar" id="peekBar" role="region" aria-label="Preview" hidden><span><b>Just a preview.</b><br>Set your pace to start tracking.</span><button class="save" id="peekBack">Set your pace</button></div>
-<div class="peekbar gcbar" id="gcBar" role="region" aria-label="Privacy" hidden><span><b>Your walks never leave this device.</b><br>We count visits anonymously with GoatCounter: page, the site you came from, browser, device, screen size and country. No cookies, no IP addresses, nothing personal.</span><div class="btns"><button class="ghost" id="gcNo">Don't count me</button><button class="save" id="gcOk">Got it</button></div></div>
+<div class="peekbar" id="peekBar" role="region" data-il="pvA" aria-label="Preview" hidden><span data-i="pvT"><b>Just a preview.</b><br>Set your pace to start tracking.</span><button class="save" id="peekBack" data-i="setPace">Set your pace</button></div>
+<div class="peekbar gcbar" id="gcBar" role="region" data-il="privA" aria-label="Privacy" hidden><span data-i="gcT"><b>Your walks never leave this device.</b><br>We count visits anonymously with GoatCounter: page, the site you came from, browser, device, screen size and country. No cookies, no IP addresses, nothing personal.</span><div class="btns"><button class="ghost" id="gcNo" data-i="gcNo">Don't count me</button><button class="save" id="gcOk" data-i="gcOk">Got it</button></div></div>
 
 <div class="scrim" id="scrim"></div>
 <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" id="sheet">
   <h2 id="shT">Log a walk</h2>
-  <div class="seg" role="group" aria-label="Log by"><button id="modeMin" aria-pressed="true">Minutes</button><button id="modeSt" aria-pressed="false">Steps</button></div>
+  <div class="seg" role="group" data-il="logBy" aria-label="Log by"><button id="modeMin" aria-pressed="true" data-i="mMin">Minutes</button><button id="modeSt" aria-pressed="false" data-i="mSt">Steps</button></div>
   <div class="stepper" id="stepper">
     <button id="m5"></button>
     <button id="m1"></button>
@@ -288,26 +291,272 @@ body.gcing #app{padding-bottom:170px}body.gcing .toast{bottom:auto;top:20px;tran
   </div>
   <div class="chips" id="chips"></div>
   <p class="preview" id="pvWrap">≈ <b id="pv">2,475</b> steps</p>
-  <button class="save" id="save">Save walk</button>
+  <button class="save" id="save" data-i="saveW">Save walk</button>
 </div>
 
-<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="undo">Undo</button></div>
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="undo" data-i="undo">Undo</button></div>
 
 <script>
 {
 const $=id=>document.getElementById(id);
 const KEY='indoor-steps-v1';// old name, keep: renaming loses saved data
-const fmt=n=>Math.round(n).toLocaleString('en-US');
+const fmt=n=>Math.round(n).toLocaleString(LOC);
 const dayKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const DEF=()=>({rate2:165,rmin:2,goal:10000,logs:[],locked:true,setup:false,paced:false,body:null});// body: {sex:'f'|'m',h:cm,w:kg,u:'met'|'imp'}
 let S=DEF(),peek=false,choice=false,paceOpen=false,vo=0;// vo: day shown, in days from today (0 = today, -1 = yesterday)
 const vDay=()=>{const d=new Date();d.setDate(d.getDate()+vo);return d};// the shown day at the current time of day
-const dLong=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),vName=()=>vo===0?'today':vo===-1?'yesterday':dLong(vDay());
+const dLong=d=>d.toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'}),vName=()=>vo===0?tr('today'):vo===-1?tr('yday'):dLong(vDay());
 try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);if(p&&Array.isArray(p.logs))S=Object.assign(S,{setup:true,paced:true},p)}}catch(e){}
 const save=()=>{fillMins();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // steps logged by hand before a pace was set get their minutes once a pace exists (stored, so later pace changes don't move them)
 const fillMins=()=>{let n=0;for(const l of S.logs)if(l.manual&&!l.mins&&(l.mins=stMin(l.steps)))n++;return n};
 const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};// GoatCounter: st-gc = banner seen, skipgc='t' = its own opt-out
+// Languages. English static text lives in the HTML (data-i = innerHTML, data-il = aria-label, data-ip = placeholder) and is read from it at start;
+// T.en only holds text built in JS. The choice is kept in localStorage 'st-lang', outside S, so Delete all and restore don't touch it.
+// Without a choice the browser's language is used (navigator.languages, read locally, never sent anywhere).
+const GC='<a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>',NB=' ';
+const P=rows=>{const w=Math.max(...rows.map(r=>r[0].length));return'<pre>'+rows.map(([a,b])=>a.padEnd(w)+' = '+b).join('\n')+'</pre>'};// formula block, aligned on =
+const SRC=(a,b,c)=>`<ul><li>ACSM's Guidelines for Exercise Testing and Prescription, ${a}</li><li>Mifflin MD, St Jeor ST et al. (1990), Am J Clin Nutr: ${b}</li><li>Byrne NM et al. (2005), Med Sci Sports Exerc: ${c}</li></ul>`;
+const LANGS={en:'English',el:'Ελληνικά',es:'Español',de:'Deutsch',fr:'Français'};
+const T={
+en:{today:'today',yday:'yesterday',prog:(o,n)=>o?'Progress for '+n:"Today's progress",walks:(o,n)=>o<-1?'Walks on '+n:n[0].toUpperCase()+n.slice(1)+"'s walks",
+  kLbl:(o,n)=>'Extra calories burned by walking '+(o<-1?'on ':'')+n,forD:(o,n)=>' for '+n,logA:'Log a walk',of:x=>'of '+x+' steps',
+  gross:x=>'Total during walk (includes resting burn): <b>'+x+'</b> kcal',grossNo:'Add your age to see the total during your walks, resting burn included.',
+  years:a=>a+' years',stepW:x=>'step '+x,calNo:'Add your details to see roughly how many calories your walks burn.',
+  empty0:'No walks yet today. Tap Log time or Log steps when you finish one.',emptyP:'No walks on this day. Tap Log time or Log steps to add one you forgot.',
+  stepsN:x=>x+' steps',hand:'entered by hand',minsN:m=>m+' min',delW:'Delete this walk',barA:(d,x)=>d+': '+x+' steps, show this day',
+  stepsIn:m=>'Steps in '+m+' minute'+(m>1?'s':''),perMin:x=>'About '+x+' steps per minute',locked:'Locked',unlocked:'Unlocked',
+  lockH:'Locked so they don’t move by accident. Tap <b>Locked</b> to change them.',unlockH:'Tap <b>Unlocked</b> when you’re done to lock them again.',
+  lockA:'Sliders locked, tap to unlock',unlockA:'Sliders unlocked, tap to lock',goalH:x=>'About '+x+' minutes of walking at your pace',goalNo:'Set your pace to see how long that takes',
+  gcOff:'Your visits are not counted.',gcOn:'Your visits are counted anonymously.',gcTogOff:'Count my visits again',gcTogOn:'Don’t count my visits',
+  notNow:'Not now',look:'Take a look around first',minutes:'minutes',minute:'minute',steps:'steps',minus:'Minus',plus:'Plus',
+  pvAdd:b=>'Adds '+b+' steps',pvEq:b=>'≈ '+b+' steps',pvMin:b=>' · ≈'+b+' min',xk:b=>' · '+b+' extra kcal',walkDel:'Walk deleted',logged:x=>x+' steps logged',
+  slA:I=>'Step length in '+(I?'inches':'centimetres'),hA:I=>I?'Height, feet':'Height in centimetres',wA:I=>'Weight in '+(I?'pounds':'kilograms'),
+  mSex:'Pick female or male. It sets your step length estimate and resting burn.',mH:I=>'Height should be between '+(I?'3 ft 4 in and 8 ft 2 in':'100 and 250 cm')+'.',
+  mW:I=>'Weight should be between '+(I?'66 and 660 lb':'30 and 300 kg')+'.',mAge:'Age should be between 13 and 110.',mSl:I=>'Step length should be between '+(I?'12 and 51 in':'30 and 130 cm')+', or leave it empty.',
+  detUp:'Details updated',calOn:'Calories are on',detRm:'Details removed',gcNoT:'Your visits won’t be counted',gcYesT:'Your visits will be counted',
+  copied:'Copied. Paste it into a note to keep it safe.',copyBlk:'Copy was blocked, so your data is in the box above. Select it and copy by hand.',
+  restored:n=>'Restored '+n+' walk'+(n===1?'.':'s.'),badBk:"That doesn't look like a backup from this page.",
+  wipeAll:'Delete all data',wipeAllA:'Tap again to delete everything',wipeTop:'Delete all',wipeTopA:'Tap again to delete',allDel:'All data deleted',
+  how:c=>`<h3>Formulas</h3>${P([['step length (m)',c.sl?'your measured step length':c.k+' × height (cm) / 100'],['distance (m)','steps × step length'],['minutes','logged minutes, or distance / 75 if not given'],['net kcal','0.0005 × weight (kg) × distance (m)'],['BMR (kcal/day)','10 × weight + 6.25 × height − 5 × age '+c.sx],['resting kcal','BMR / 1440 × minutes'],['gross kcal','net + resting']])}
+<h3>Values for ${c.vn}</h3><ul><li>Steps: ${c.steps}</li><li>Step length: ${c.slv} m (${c.sl?'measured by you':'estimated from your height'})</li><li>Distance: ${c.d} m</li><li>Weight: ${c.w} kg (your latest)</li><li>Height: ${c.h} cm</li>
+<li>Minutes: ${c.mn}${c.est?' ('+c.giv+' logged, '+c.eg+' estimated at 4.5 km/h)':''}</li><li>BMR: ${c.age?c.bmr+' kcal/day, age '+c.age:'add your age'}</li>
+<li>Net: ${c.net} kcal${c.age?' · resting: '+c.rest+' kcal · gross: '+c.gross+' kcal':''}</li></ul>
+<h3>Assumptions</h3><ul><li>Flat ground, no incline.</li><li>Steps entered by hand get minutes from your pace, including ones logged before you set it. Without a pace, 4.5 km/h (75 m/min) is used.</li><li>Step length estimated from height unless you measured it.</li><li>Rounded down, never up. No bonuses or multipliers.</li><li>The resting 3.5 ml/kg/min of the full ACSM equation is left out, as it overestimates resting burn. Only the net number should be added to a daily burn that already includes BMR.</li><li>The walking equation is validated for 50–100 m/min (3–6 km/h).</li></ul>
+<p><b>Tip:</b> Measure your step length: walk 10 normal steps, measure the distance with a tape, divide by 10, and enter it in settings. This is the biggest accuracy improvement.</p>
+<h3>Sources</h3>${SRC('metabolic equation for walking','BMR equation','why the 3.5 ml/kg/min resting value is not used')}`},
+
+el:{title:'Μετρητής βημάτων: λεπτά περπατήματος σε βήματα, δωρεάν',h1:'Μετρητής βημάτων',tag:'Μέτρησε τα βήματά σου για λίγα λεπτά, μία φορά. Μετά γράφεις λεπτά περπατήματος και παίρνεις βήματα, με τον δικό σου ρυθμό.',
+  note:'Αποθηκεύεται μόνο<br>σε αυτή τη συσκευή.<br><b>Οι καταγραφές σου<br>δεν φεύγουν ποτέ.</b>',bk:'Αντίγραφο',prevD:'Προηγούμενη μέρα',nextD:'Επόμενη μέρα',toToday:'Πίσω στο σήμερα',
+  sMin:'λεπτά',sLeft:'απομένουν',sLeftMin:'λεπτά ακόμη',sKcal:'επιπλέον kcal',logT:'Πρόσθεσε λεπτά',logS:'Πρόσθεσε βήματα',
+  npT:'Για τα λεπτά χρειάζεται ο ρυθμός σου.',setPace:'Όρισε τον ρυθμό σου',ncT:'Δες πόσες θερμίδες καις.',addDet:'Πρόσθεσε τα στοιχεία σου',
+  week7:'Τελευταίες 7 μέρες',paceH:'Ο ρυθμός σου',cnt:'Λεπτά που μέτρησες',cntHint:'Πόση ώρα περπάτησες όσο μετρούσες τα βήματά σου.',stCnt:'Βήματα που μέτρησες',
+  goalL:'Ημερήσιος στόχος',goalA:'Ημερήσιος στόχος σε βήματα',paceNote:'Αν αλλάξεις τον ρυθμό, αλλάζουν μόνο όσα καταγράψεις από εδώ και πέρα.',
+  calH:'Θερμίδες',edit:'Αλλαγή',paceOut:'Ρυθμός εκτός του επικυρωμένου εύρους· η εκτίμηση είναι λιγότερο αξιόπιστη.',howQ:'Πώς υπολογίζεται;',
+  units:'Μονάδες',met:'Μετρικό',imp:'Αγγλοσαξονικό',sexA:'Φύλο',fem:'Γυναίκα',male:'Άνδρας',hgt:'Ύψος',wgt:'Βάρος',age:'Ηλικία',sl:'Μήκος βήματος',opt:'προαιρετικό',yrs:'ετών',ageA:'Ηλικία σε έτη',hInA:'Ύψος, ίντσες',
+  measure:'Μέτρησέ το: κάνε 10 κανονικά βήματα, μέτρησε την απόσταση με μια μεζούρα και διαίρεσε με το 10. Άφησέ το κενό για να υπολογιστεί από το ύψος σου.',
+  showCal:'Δείξε τις θερμίδες μου',cancel:'Άκυρο',rmDet:'Αφαίρεση στοιχείων',acsm:'Συντηρητική εκτίμηση με την εξίσωση βαδίσματος του ACSM, σε επίπεδο έδαφος. Αποθηκεύεται μόνο σε αυτή τη συσκευή, όπως και οι καταγραφές σου.',
+  bkH:'Αντίγραφο ασφαλείας και επαναφορά',
+  warn:'<b>Το ημερολόγιό σου υπάρχει μόνο σε αυτό το πρόγραμμα περιήγησης.</b> Δεν υπάρχει λογαριασμός και <b>οι καταγραφές σου δεν αποθηκεύονται ποτέ online ούτε στέλνονται πουθενά</b>, άρα <b>δεν υπάρχει άλλο αντίγραφο</b>. <b>Αν καθαρίσεις τα δεδομένα περιήγησης</b> (cookies, δεδομένα ιστοτόπων), χάνεται, και το Safari μπορεί επίσης να το σβήσει αν δεν ανοίξεις τη σελίδα για περίπου μία εβδομάδα.',
+  bkHint:'<b>Αντέγραφε τα δεδομένα σου κάθε τόσο</b> και κράτα τα κάπου ασφαλή, π.χ. σε μια σημείωση ή σε ένα email στον εαυτό σου. Επικόλλησέ τα εδώ για να τα επαναφέρεις.',
+  copy:'Αντιγραφή δεδομένων',pasteP:'Επικόλλησε εδώ το αντίγραφο',restore:'Επαναφορά από το αντίγραφο',
+  wipeHint:'Σβήνει κάθε καταγραφή, τον ρυθμό σου και τα στοιχεία θερμίδων από αυτή τη συσκευή, και θα ορίσεις ξανά τον ρυθμό σου. <b>Αντέγραψε πρώτα τα δεδομένα σου</b> αν μπορεί να τα χρειαστείς.',
+  aboutH:'Βήματα από λεπτά περπατήματος',aboutP:'Τα κινητά και τα ρολόγια συχνά χάνουν βήματα όταν περπατάς σε εσωτερικό χώρο, σε διάδρομο ή με το κινητό πάνω στο γραφείο. Μέτρησε μία φορά τα βήματά σου για μερικά λεπτά και ο Μετρητής βημάτων μαθαίνει τον ρυθμό σου. Μετά γράφεις πόσα λεπτά περπάτησες και βγάζει τα βήματα. Δωρεάν, χωρίς εγγραφή, χωρίς διαφημίσεις.',
+  priv:`Απόρρητο: οι καταγραφές σου δεν φεύγουν ποτέ από αυτή τη συσκευή. Μετράμε ανώνυμα επισκέψεις και χώρες με το ${GC}: χωρίς cookies, χωρίς αποθήκευση διευθύνσεων IP, τίποτα που να σε ταυτοποιεί.`,
+  suSub:'Το «Πρόσθεσε λεπτά» μετατρέπει τα λεπτά περπατήματος σε βήματα με βάση τον ρυθμό σου, οπότε όρισέ τον ώστε να ταιριάζει με το πώς περπατάς.',
+  suHint:'Περπάτα με τον συνηθισμένο σου ρυθμό για λίγα λεπτά και μέτρα τα βήματά σου. Βάλε εδώ πόση ώρα περπάτησες και από κάτω τα βήματα που μέτρησες.',
+  start:'Ξεκίνα',later:'Μπορείς να τα αλλάξεις αργότερα.',chT:'Πώς θέλεις να ξεκινήσεις;',
+  chSub:'Το «Πρόσθεσε λεπτά» μετατρέπει λεπτά σε βήματα, οπότε χρειάζεται τον ρυθμό σου. Ή ξεκίνα γράφοντας βήματα που μέτρησες εσύ και όρισε τον ρυθμό αργότερα.',
+  chPace:'Όρισε τον ρυθμό μου',chSteps:'Μόνο βήματα προς το παρόν',chBack:'Συνέχισε να κοιτάς',pvA:'Προεπισκόπηση',pvT:'<b>Είναι μόνο προεπισκόπηση.</b><br>Όρισε τον ρυθμό σου για να ξεκινήσεις.',
+  privA:'Απόρρητο',gcT:'<b>Οι καταγραφές σου δεν φεύγουν ποτέ από αυτή τη συσκευή.</b><br>Μετράμε τις επισκέψεις ανώνυμα με το GoatCounter: σελίδα, ιστότοπος από τον οποίο ήρθες, πρόγραμμα περιήγησης, συσκευή, μέγεθος οθόνης και χώρα. Χωρίς cookies, χωρίς διευθύνσεις IP, τίποτα προσωπικό.',
+  gcNo:'Μη με μετράς',gcOk:'Εντάξει',logBy:'Καταγραφή με',mMin:'Λεπτά',mSt:'Βήματα',saveW:'Αποθήκευση',undo:'Αναίρεση',langA:'Γλώσσα',
+  today:'σήμερα',yday:'χθες',prog:(o,n)=>o?'Πρόοδος για '+n:'Σημερινή πρόοδος',walks:(o,n)=>'Περπάτημα '+(o<-1?'στις ':'')+n,
+  kLbl:(o,n)=>'Επιπλέον θερμίδες από περπάτημα '+(o<-1?'στις ':'')+n,forD:(o,n)=>' για '+(o<-1?'την ':'')+n,logA:'Καταγραφή περπατήματος',of:x=>'από '+x+' βήματα',
+  gross:x=>'Σύνολο στο περπάτημα (μαζί με την κατανάλωση ηρεμίας): <b>'+x+'</b> kcal',grossNo:'Πρόσθεσε την ηλικία σου για να δεις το σύνολο στο περπάτημα, μαζί με την κατανάλωση ηρεμίας.',
+  years:a=>a+' ετών',stepW:x=>'βήμα '+x,calNo:'Πρόσθεσε τα στοιχεία σου για να δεις περίπου πόσες θερμίδες καις περπατώντας.',
+  empty0:'Καμία καταγραφή ακόμη σήμερα. Πάτα «Πρόσθεσε λεπτά» ή «Πρόσθεσε βήματα» όταν τελειώσεις.',emptyP:'Καμία καταγραφή αυτή τη μέρα. Πάτα «Πρόσθεσε λεπτά» ή «Πρόσθεσε βήματα» για να προσθέσεις κάτι που ξέχασες.',
+  stepsN:x=>x+' βήματα',hand:'με το χέρι',minsN:m=>m+' λεπ.',delW:'Διαγραφή καταγραφής',barA:(d,x)=>d+': '+x+' βήματα, εμφάνιση αυτής της μέρας',
+  stepsIn:m=>'Βήματα σε '+m+(m>1?' λεπτά':' λεπτό'),perMin:x=>'Περίπου '+x+' βήματα το λεπτό',locked:'Κλειδωμένο',unlocked:'Ξεκλείδωτο',
+  lockH:'Κλειδωμένα για να μη μετακινηθούν κατά λάθος. Πάτα <b>Κλειδωμένο</b> για να τα αλλάξεις.',unlockH:'Πάτα <b>Ξεκλείδωτο</b> όταν τελειώσεις για να τα κλειδώσεις ξανά.',
+  lockA:'Τα ρυθμιστικά είναι κλειδωμένα, πάτα για ξεκλείδωμα',unlockA:'Τα ρυθμιστικά είναι ξεκλείδωτα, πάτα για κλείδωμα',goalH:x=>'Περίπου '+x+' λεπτά περπάτημα με τον ρυθμό σου',goalNo:'Όρισε τον ρυθμό σου για να δεις πόσο διαρκεί',
+  gcOff:'Οι επισκέψεις σου δεν μετριούνται.',gcOn:'Οι επισκέψεις σου μετριούνται ανώνυμα.',gcTogOff:'Μέτρα ξανά τις επισκέψεις μου',gcTogOn:'Μη μετράς τις επισκέψεις μου',
+  notNow:'Όχι τώρα',look:'Ρίξε πρώτα μια ματιά',minutes:'λεπτά',minute:'λεπτό',steps:'βήματα',minus:'Μείον',plus:'Συν',
+  pvAdd:b=>'Προσθέτει '+b+' βήματα',pvEq:b=>'≈ '+b+' βήματα',pvMin:b=>' · ≈'+b+' λεπ.',xk:b=>' · '+b+' επιπλέον kcal',walkDel:'Η καταγραφή διαγράφηκε',logged:x=>'Καταγράφηκαν '+x+' βήματα',
+  slA:I=>'Μήκος βήματος σε '+(I?'ίντσες':'εκατοστά'),hA:I=>I?'Ύψος, πόδια':'Ύψος σε εκατοστά',wA:I=>'Βάρος σε '+(I?'λίβρες':'κιλά'),
+  mSex:'Διάλεξε γυναίκα ή άνδρα. Επηρεάζει την εκτίμηση του μήκους βήματος και την κατανάλωση ηρεμίας.',mH:I=>'Το ύψος πρέπει να είναι από '+(I?'3 ft 4 in έως 8 ft 2 in':'100 έως 250 cm')+'.',
+  mW:I=>'Το βάρος πρέπει να είναι από '+(I?'66 έως 660 lb':'30 έως 300 kg')+'.',mAge:'Η ηλικία πρέπει να είναι από 13 έως 110.',mSl:I=>'Το μήκος βήματος πρέπει να είναι από '+(I?'12 έως 51 in':'30 έως 130 cm')+', ή άφησέ το κενό.',
+  detUp:'Τα στοιχεία ενημερώθηκαν',calOn:'Οι θερμίδες εμφανίζονται',detRm:'Τα στοιχεία αφαιρέθηκαν',gcNoT:'Οι επισκέψεις σου δεν θα μετριούνται',gcYesT:'Οι επισκέψεις σου θα μετριούνται',
+  copied:'Αντιγράφηκε. Επικόλλησέ το σε μια σημείωση για να είναι ασφαλές.',copyBlk:'Η αντιγραφή μπλοκαρίστηκε, οπότε τα δεδομένα σου είναι στο πλαίσιο παραπάνω. Επίλεξέ τα και αντέγραψέ τα με το χέρι.',
+  restored:n=>n===1?'Επαναφέρθηκε 1 καταγραφή.':'Επαναφέρθηκαν '+n+' καταγραφές.',badBk:'Αυτό δεν μοιάζει με αντίγραφο από αυτή τη σελίδα.',
+  wipeAll:'Διαγραφή όλων των δεδομένων',wipeAllA:'Πάτα ξανά για να σβηστούν όλα',wipeTop:'Διαγραφή όλων',wipeTopA:'Πάτα ξανά για διαγραφή',allDel:'Όλα τα δεδομένα διαγράφηκαν',
+  how:c=>`<h3>Τύποι</h3>${P([['μήκος βήματος (m)',c.sl?'το μήκος βήματος που μέτρησες':c.k+' × ύψος (cm) / 100'],['απόσταση (m)','βήματα × μήκος βήματος'],['λεπτά','καταγεγραμμένα λεπτά, αλλιώς απόσταση / 75'],['καθαρές kcal','0,0005 × βάρος (kg) × απόσταση (m)'],['BMR (kcal/ημέρα)','10 × βάρος + 6,25 × ύψος − 5 × ηλικία '+c.sx],['kcal ηρεμίας','BMR / 1440 × λεπτά'],['συνολικές kcal','καθαρές + ηρεμίας']])}
+<h3>Τιμές για ${c.vn}</h3><ul><li>Βήματα: ${c.steps}</li><li>Μήκος βήματος: ${c.slv} m (${c.sl?'το μέτρησες εσύ':'εκτίμηση από το ύψος σου'})</li><li>Απόσταση: ${c.d} m</li><li>Βάρος: ${c.w} kg (η πιο πρόσφατη τιμή)</li><li>Ύψος: ${c.h} cm</li>
+<li>Λεπτά: ${c.mn}${c.est?' ('+c.giv+' καταγεγραμμένα, '+c.eg+' εκτίμηση με 4,5 km/h)':''}</li><li>BMR: ${c.age?c.bmr+' kcal/ημέρα, ηλικία '+c.age:'πρόσθεσε την ηλικία σου'}</li>
+<li>Καθαρές: ${c.net} kcal${c.age?' · ηρεμίας: '+c.rest+' kcal · συνολικές: '+c.gross+' kcal':''}</li></ul>
+<h3>Παραδοχές</h3><ul><li>Επίπεδο έδαφος, χωρίς κλίση.</li><li>Τα βήματα που γράφεις με το χέρι παίρνουν λεπτά από τον ρυθμό σου, ακόμη και όσα γράφτηκαν πριν τον ορίσεις. Χωρίς ρυθμό χρησιμοποιείται 4,5 km/h (75 m/min).</li><li>Το μήκος βήματος υπολογίζεται από το ύψος, εκτός αν το μέτρησες.</li><li>Στρογγυλοποίηση προς τα κάτω, ποτέ προς τα πάνω. Χωρίς μπόνους ή πολλαπλασιαστές.</li><li>Το 3,5 ml/kg/min ηρεμίας της πλήρους εξίσωσης ACSM παραλείπεται, γιατί υπερεκτιμά την κατανάλωση σε ηρεμία. Μόνο ο καθαρός αριθμός πρέπει να προστίθεται σε ημερήσια κατανάλωση που ήδη περιλαμβάνει τον BMR.</li><li>Η εξίσωση βαδίσματος έχει επικυρωθεί για 50–100 m/min (3–6 km/h).</li></ul>
+<p><b>Συμβουλή:</b> Μέτρησε το μήκος του βήματός σου: κάνε 10 κανονικά βήματα, μέτρησε την απόσταση με μια μεζούρα, διαίρεσε με το 10 και γράψ’ το στα στοιχεία σου. Αυτό βελτιώνει την ακρίβεια περισσότερο από οτιδήποτε άλλο.</p>
+<h3>Πηγές</h3>${SRC('μεταβολική εξίσωση βαδίσματος','εξίσωση BMR','γιατί δεν χρησιμοποιείται η τιμή ηρεμίας 3,5 ml/kg/min')}`},
+
+es:{title:'Contador de pasos: convierte minutos caminando en pasos, gratis',h1:'Contador de pasos',tag:'Cuenta tus pasos durante unos minutos, una sola vez. Luego registra minutos caminando y obtén tus pasos, a tu propio ritmo.',
+  note:'Se guarda solo en<br>este dispositivo.<br><b>Tus caminatas nunca<br>salen de aquí.</b>',bk:'Copia de seguridad',prevD:'Día anterior',nextD:'Día siguiente',toToday:'Volver a hoy',
+  sMin:'minutos',sLeft:'faltan',sLeftMin:'min restantes',sKcal:'kcal extra',logT:'Registrar tiempo',logS:'Registrar pasos',
+  npT:'Registrar tiempo necesita tu ritmo.',setPace:'Configura tu ritmo',ncT:'Mira las calorías quemadas.',addDet:'Añade tus datos',
+  week7:'Últimos 7 días',paceH:'Tu ritmo',cnt:'Minutos que contaste',cntHint:'Cuánto tiempo caminaste mientras contabas tus pasos.',stCnt:'Pasos que contaste',
+  goalL:'Objetivo diario',goalA:'Objetivo diario en pasos',paceNote:'Cambiar tu ritmo solo afecta a las caminatas que registres a partir de ahora.',
+  calH:'Calorías',edit:'Editar',paceOut:'Ritmo fuera del rango validado; estimación menos fiable.',howQ:'¿Cómo se calcula?',
+  units:'Unidades',met:'Métrico',imp:'Imperial',sexA:'Sexo',fem:'Mujer',male:'Hombre',hgt:'Altura',wgt:'Peso',age:'Edad',sl:'Longitud de paso',opt:'opcional',yrs:'años',ageA:'Edad en años',hInA:'Altura, pulgadas',
+  measure:'Mídela: da 10 pasos normales, mide la distancia con una cinta métrica y divide entre 10. Déjala vacía para estimarla a partir de tu altura.',
+  showCal:'Ver mis calorías',cancel:'Cancelar',rmDet:'Eliminar mis datos',acsm:'Una estimación conservadora con la ecuación de marcha del ACSM, en terreno llano. Se guarda solo en este dispositivo, como tus caminatas.',
+  bkH:'Copia de seguridad y restauración',
+  warn:'<b>Tu registro solo existe en este navegador.</b> No hay cuenta y <b>tus caminatas nunca se guardan en línea ni se envían a ningún sitio</b>, así que <b>no hay otra copia</b>. <b>Borrar los datos de navegación</b> (cookies, datos de sitios) lo elimina, y Safari también puede hacerlo si no abres esta página durante una semana aproximadamente.',
+  bkHint:'<b>Copia tus datos de vez en cuando</b> y guárdalos en un lugar seguro, como una nota o un correo para ti. Pégalos aquí para restaurarlos.',
+  copy:'Copiar mis datos',pasteP:'Pega aquí la copia',restore:'Restaurar desde la copia pegada',
+  wipeHint:'Elimina todas las caminatas, tu ritmo y tus datos de calorías de este dispositivo, y tendrás que configurar tu ritmo de nuevo. <b>Copia antes tus datos</b> si crees que podrías necesitarlos.',
+  aboutH:'Pasos a partir de minutos caminando',aboutP:'Los móviles y relojes a menudo no cuentan pasos cuando caminas en interiores, en una cinta o con el móvil sobre la mesa. Cuenta tus pasos durante un par de minutos una vez y Contador de pasos aprende tu ritmo. Después, registra cuántos minutos caminaste y calcula los pasos. Gratis, sin registro, sin anuncios.',
+  priv:`Privacidad: tus caminatas nunca salen de este dispositivo. Contamos visitas y países de forma anónima con ${GC}: sin cookies, sin guardar direcciones IP, nada que te identifique.`,
+  suSub:'Registrar tiempo convierte tus minutos caminando en pasos según tu ritmo, así que ajústalo a tu forma de caminar.',
+  suHint:'Camina a tu ritmo habitual durante unos minutos y cuenta tus pasos. Indica aquí cuánto tiempo caminaste y, debajo, los pasos que contaste.',
+  start:'Empezar',later:'Puedes cambiarlo más tarde.',chT:'¿Cómo quieres empezar?',
+  chSub:'Registrar tiempo convierte minutos en pasos, así que necesita tu ritmo al caminar. O empieza registrando pasos que contaste tú y configura tu ritmo más tarde.',
+  chPace:'Configurar mi ritmo',chSteps:'Solo registrar pasos por ahora',chBack:'Seguir mirando',pvA:'Vista previa',pvT:'<b>Solo es una vista previa.</b><br>Configura tu ritmo para empezar.',
+  privA:'Privacidad',gcT:'<b>Tus caminatas nunca salen de este dispositivo.</b><br>Contamos las visitas de forma anónima con GoatCounter: página, sitio de procedencia, navegador, dispositivo, tamaño de pantalla y país. Sin cookies, sin direcciones IP, nada personal.',
+  gcNo:'No contarme',gcOk:'Entendido',logBy:'Registrar por',mMin:'Minutos',mSt:'Pasos',saveW:'Guardar caminata',undo:'Deshacer',langA:'Idioma',
+  today:'hoy',yday:'ayer',prog:(o,n)=>'Progreso '+(o<-1?'del ':'de ')+n,walks:(o,n)=>'Caminatas '+(o<-1?'del ':'de ')+n,
+  kLbl:(o,n)=>'Calorías extra quemadas caminando '+(o<-1?'el ':'')+n,forD:(o,n)=>' para '+(o<-1?'el ':'')+n,logA:'Registrar una caminata',of:x=>'de '+x+' pasos',
+  gross:x=>'Total durante la caminata (incluye el gasto en reposo): <b>'+x+'</b> kcal',grossNo:'Añade tu edad para ver el total durante tus caminatas, con el gasto en reposo incluido.',
+  years:a=>a+' años',stepW:x=>'paso '+x,calNo:'Añade tus datos para ver aproximadamente cuántas calorías queman tus caminatas.',
+  empty0:'Aún no hay caminatas hoy. Toca Registrar tiempo o Registrar pasos cuando termines una.',emptyP:'No hay caminatas este día. Toca Registrar tiempo o Registrar pasos para añadir una que olvidaste.',
+  stepsN:x=>x+' pasos',hand:'introducidos a mano',minsN:m=>m+' min',delW:'Eliminar esta caminata',barA:(d,x)=>d+': '+x+' pasos, mostrar este día',
+  stepsIn:m=>'Pasos en '+m+(m>1?' minutos':' minuto'),perMin:x=>'Unos '+x+' pasos por minuto',locked:'Bloqueado',unlocked:'Desbloqueado',
+  lockH:'Bloqueados para que no se muevan sin querer. Toca <b>Bloqueado</b> para cambiarlos.',unlockH:'Toca <b>Desbloqueado</b> cuando termines para bloquearlos de nuevo.',
+  lockA:'Controles bloqueados, toca para desbloquear',unlockA:'Controles desbloqueados, toca para bloquear',goalH:x=>'Unos '+x+' minutos caminando a tu ritmo',goalNo:'Configura tu ritmo para ver cuánto tiempo lleva',
+  gcOff:'Tus visitas no se cuentan.',gcOn:'Tus visitas se cuentan de forma anónima.',gcTogOff:'Volver a contar mis visitas',gcTogOn:'No contar mis visitas',
+  notNow:'Ahora no',look:'Echar un vistazo primero',minutes:'minutos',minute:'minuto',steps:'pasos',minus:'Menos',plus:'Más',
+  pvAdd:b=>'Añade '+b+' pasos',pvEq:b=>'≈ '+b+' pasos',pvMin:b=>' · ≈'+b+' min',xk:b=>' · '+b+' kcal extra',walkDel:'Caminata eliminada',logged:x=>x+' pasos registrados',
+  slA:I=>'Longitud de paso en '+(I?'pulgadas':'centímetros'),hA:I=>I?'Altura, pies':'Altura en centímetros',wA:I=>'Peso en '+(I?'libras':'kilogramos'),
+  mSex:'Elige mujer u hombre. Sirve para estimar tu longitud de paso y tu gasto en reposo.',mH:I=>'La altura debe estar entre '+(I?'3 ft 4 in y 8 ft 2 in':'100 y 250 cm')+'.',
+  mW:I=>'El peso debe estar entre '+(I?'66 y 660 lb':'30 y 300 kg')+'.',mAge:'La edad debe estar entre 13 y 110.',mSl:I=>'La longitud de paso debe estar entre '+(I?'12 y 51 in':'30 y 130 cm')+', o déjala vacía.',
+  detUp:'Datos actualizados',calOn:'Calorías activadas',detRm:'Datos eliminados',gcNoT:'Tus visitas no se contarán',gcYesT:'Tus visitas se contarán',
+  copied:'Copiado. Pégalo en una nota para guardarlo a salvo.',copyBlk:'No se pudo copiar, así que tus datos están en el cuadro de arriba. Selecciónalos y cópialos a mano.',
+  restored:n=>n===1?'Restaurada 1 caminata.':'Restauradas '+n+' caminatas.',badBk:'Eso no parece una copia de seguridad de esta página.',
+  wipeAll:'Borrar todos los datos',wipeAllA:'Toca de nuevo para borrarlo todo',wipeTop:'Borrar todo',wipeTopA:'Toca de nuevo para borrar',allDel:'Todos los datos borrados',
+  how:c=>`<h3>Fórmulas</h3>${P([['longitud de paso (m)',c.sl?'tu longitud de paso medida':c.k+' × altura (cm) / 100'],['distancia (m)','pasos × longitud de paso'],['minutos','minutos registrados, o distancia / 75 si no los hay'],['kcal netas','0,0005 × peso (kg) × distancia (m)'],['TMB (kcal/día)','10 × peso + 6,25 × altura − 5 × edad '+c.sx],['kcal en reposo','TMB / 1440 × minutos'],['kcal brutas','netas + reposo']])}
+<h3>Valores de ${c.vn}</h3><ul><li>Pasos: ${c.steps}</li><li>Longitud de paso: ${c.slv} m (${c.sl?'medida por ti':'estimada a partir de tu altura'})</li><li>Distancia: ${c.d} m</li><li>Peso: ${c.w} kg (el más reciente)</li><li>Altura: ${c.h} cm</li>
+<li>Minutos: ${c.mn}${c.est?' ('+c.giv+' registrados, '+c.eg+' estimados a 4,5 km/h)':''}</li><li>TMB: ${c.age?c.bmr+' kcal/día, edad '+c.age:'añade tu edad'}</li>
+<li>Netas: ${c.net} kcal${c.age?' · reposo: '+c.rest+' kcal · brutas: '+c.gross+' kcal':''}</li></ul>
+<h3>Supuestos</h3><ul><li>Terreno llano, sin pendiente.</li><li>Los pasos introducidos a mano obtienen sus minutos de tu ritmo, incluso los registrados antes de configurarlo. Sin ritmo, se usan 4,5 km/h (75 m/min).</li><li>Longitud de paso estimada a partir de la altura, salvo que la hayas medido.</li><li>Redondeado hacia abajo, nunca hacia arriba. Sin bonificaciones ni multiplicadores.</li><li>Se omite el valor de reposo de 3,5 ml/kg/min de la ecuación completa del ACSM, porque sobrestima el gasto en reposo. Solo la cifra neta debe sumarse a un gasto diario que ya incluya la TMB (tasa metabólica basal).</li><li>La ecuación de marcha está validada para 50–100 m/min (3–6 km/h).</li></ul>
+<p><b>Consejo:</b> mide tu longitud de paso: da 10 pasos normales, mide la distancia con una cinta métrica, divide entre 10 e introdúcela en tus datos. Es lo que más mejora la precisión.</p>
+<h3>Fuentes</h3>${SRC('ecuación metabólica de la marcha','ecuación de la TMB','por qué no se usa el valor de reposo de 3,5 ml/kg/min')}`},
+
+de:{title:'Schrittzähler: Gehminuten in Schritte umrechnen, kostenlos',h1:'Schritt&shy;zähler',tag:'Zähl einmal ein paar Minuten lang deine Schritte. Danach trägst du Gehminuten ein und bekommst deine Schritte, in deinem eigenen Tempo.',
+  note:'Nur auf diesem<br>Gerät gespeichert.<br><b>Deine Einträge<br>verlassen es nie.</b>',bk:'Sichern',prevD:'Vorheriger Tag',nextD:'Nächster Tag',toToday:'Zurück zu heute',
+  sMin:'Minuten',sLeft:'fehlen',sLeftMin:'Min. übrig',sKcal:'kcal extra',logT:'Zeit eintragen',logS:'Schritte eintragen',
+  npT:'Zeit eintragen braucht dein Tempo.',setPace:'Tempo festlegen',ncT:'Verbrannte Kalorien sehen.',addDet:'Angaben eintragen',
+  week7:'Letzte 7 Tage',paceH:'Dein Tempo',cnt:'Gezählte Minuten',cntHint:'Wie lange du gegangen bist, während du deine Schritte gezählt hast.',stCnt:'Gezählte Schritte',
+  goalL:'Tagesziel',goalA:'Tagesziel in Schritten',paceNote:'Eine Änderung deines Tempos gilt nur für Einträge ab jetzt.',
+  calH:'Kalorien',edit:'Ändern',paceOut:'Tempo außerhalb des validierten Bereichs; Schätzung weniger zuverlässig.',howQ:'Wie wird das berechnet?',
+  units:'Einheiten',met:'Metrisch',imp:'Imperial',sexA:'Geschlecht',fem:'Frau',male:'Mann',hgt:'Größe',wgt:'Gewicht',age:'Alter',sl:'Schrittlänge',opt:'optional',yrs:'Jahre',ageA:'Alter in Jahren',hInA:'Größe, Zoll',
+  measure:'So misst du sie: Geh 10 normale Schritte, miss die Strecke mit einem Maßband und teil sie durch 10. Lass das Feld leer, dann wird sie aus deiner Größe geschätzt.',
+  showCal:'Meine Kalorien zeigen',cancel:'Abbrechen',rmDet:'Meine Angaben löschen',acsm:'Eine vorsichtige Schätzung nach der ACSM-Gehgleichung, auf ebenem Boden. Nur auf diesem Gerät gespeichert, wie deine Einträge.',
+  bkH:'Sichern und wiederherstellen',
+  warn:'<b>Dein Protokoll gibt es nur in diesem Browser.</b> Es gibt kein Konto und <b>deine Einträge werden nie online gespeichert oder irgendwohin gesendet</b>, also <b>gibt es keine andere Kopie</b>. <b>Wenn du deine Browserdaten löschst</b> (Cookies, Websitedaten), ist es weg, und Safari kann es ebenfalls löschen, wenn du diese Seite etwa eine Woche lang nicht öffnest.',
+  bkHint:'<b>Kopier deine Daten ab und zu</b> und bewahr sie sicher auf, zum Beispiel in einer Notiz oder einer E-Mail an dich selbst. Füg sie hier wieder ein, um sie wiederherzustellen.',
+  copy:'Meine Daten kopieren',pasteP:'Sicherung hier einfügen',restore:'Aus eingefügter Sicherung wiederherstellen',
+  wipeHint:'Löscht alle Einträge, dein Tempo und deine Kalorienangaben von diesem Gerät, und du legst dein Tempo neu fest. <b>Kopier vorher deine Daten</b>, falls du sie vielleicht zurückhaben willst.',
+  aboutH:'Schritte aus Gehminuten',aboutP:'Handys und Uhren verpassen oft Schritte, wenn du drinnen, auf dem Laufband oder mit dem Handy auf dem Schreibtisch gehst. Zähl einmal ein paar Minuten lang deine Schritte, dann kennt Schrittzähler dein Tempo. Danach trägst du ein, wie viele Minuten du gegangen bist, und er rechnet die Schritte aus. Kostenlos, ohne Anmeldung, ohne Werbung.',
+  priv:`Datenschutz: Deine Einträge verlassen dieses Gerät nie. Wir zählen Besuche und Länder anonym mit ${GC}: keine Cookies, keine gespeicherten IP-Adressen, nichts, was dich identifiziert.`,
+  suSub:'Zeit eintragen rechnet deine Gehminuten mit deinem Tempo in Schritte um. Stell es also so ein, wie du gehst.',
+  suHint:'Geh ein paar Minuten in deinem normalen Tempo und zähl deine Schritte. Stell hier ein, wie lange du gegangen bist, und darunter die gezählten Schritte.',
+  start:'Loslegen',later:'Du kannst das später ändern.',chT:'Wie möchtest du anfangen?',
+  chSub:'Zeit eintragen rechnet Minuten in Schritte um und braucht dafür dein Gehtempo. Oder du trägst erst einmal selbst gezählte Schritte ein und legst dein Tempo später fest.',
+  chPace:'Mein Tempo festlegen',chSteps:'Erst mal nur Schritte eintragen',chBack:'Weiter umsehen',pvA:'Vorschau',pvT:'<b>Nur eine Vorschau.</b><br>Leg dein Tempo fest, um loszulegen.',
+  privA:'Datenschutz',gcT:'<b>Deine Einträge verlassen dieses Gerät nie.</b><br>Wir zählen Besuche anonym mit GoatCounter: Seite, die Website, von der du kommst, Browser, Gerät, Bildschirmgröße und Land. Keine Cookies, keine IP-Adressen, nichts Persönliches.',
+  gcNo:'Nicht mitzählen',gcOk:'Verstanden',logBy:'Eintragen nach',mMin:'Minuten',mSt:'Schritte',saveW:'Speichern',undo:'Rückgängig',langA:'Sprache',
+  today:'heute',yday:'gestern',prog:(o,n)=>'Fortschritt '+(o<-1?'am ':'')+n,walks:(o,n)=>'Einträge '+(o<-1?'am ':'')+n,
+  kLbl:(o,n)=>'Extra Kalorien durchs Gehen '+(o<-1?'am ':'')+n,forD:(o,n)=>' für '+n,logA:'Gehen eintragen',of:x=>'von '+x+' Schritten',
+  gross:x=>'Gesamt beim Gehen (inkl. Ruheumsatz): <b>'+x+'</b> kcal',grossNo:'Trag dein Alter ein, um den Gesamtwert beim Gehen inklusive Ruheumsatz zu sehen.',
+  years:a=>a+' Jahre',stepW:x=>'Schritt '+x,calNo:'Trag deine Angaben ein, um ungefähr zu sehen, wie viele Kalorien du beim Gehen verbrennst.',
+  empty0:'Heute noch keine Einträge. Tippe auf Zeit eintragen oder Schritte eintragen, wenn du fertig bist.',emptyP:'Keine Einträge an diesem Tag. Tippe auf Zeit eintragen oder Schritte eintragen, um einen vergessenen nachzutragen.',
+  stepsN:x=>x+' Schritte',hand:'von Hand eingetragen',minsN:m=>m+' Min.',delW:'Diesen Eintrag löschen',barA:(d,x)=>d+': '+x+' Schritte, diesen Tag zeigen',
+  stepsIn:m=>'Schritte in '+m+(m>1?' Minuten':' Minute'),perMin:x=>'Etwa '+x+' Schritte pro Minute',locked:'Gesperrt',unlocked:'Entsperrt',
+  lockH:'Gesperrt, damit sie sich nicht aus Versehen verstellen. Tippe auf <b>Gesperrt</b>, um sie zu ändern.',unlockH:'Tippe auf <b>Entsperrt</b>, wenn du fertig bist, um sie wieder zu sperren.',
+  lockA:'Regler gesperrt, zum Entsperren tippen',unlockA:'Regler entsperrt, zum Sperren tippen',goalH:x=>'Etwa '+x+' Minuten Gehen in deinem Tempo',goalNo:'Leg dein Tempo fest, um zu sehen, wie lange das dauert',
+  gcOff:'Deine Besuche werden nicht gezählt.',gcOn:'Deine Besuche werden anonym gezählt.',gcTogOff:'Meine Besuche wieder zählen',gcTogOn:'Meine Besuche nicht zählen',
+  notNow:'Nicht jetzt',look:'Erst mal umsehen',minutes:'Minuten',minute:'Minute',steps:'Schritte',minus:'Minus',plus:'Plus',
+  pvAdd:b=>'Fügt '+b+' Schritte hinzu',pvEq:b=>'≈ '+b+' Schritte',pvMin:b=>' · ≈'+b+' Min.',xk:b=>' · '+b+' kcal extra',walkDel:'Eintrag gelöscht',logged:x=>x+' Schritte eingetragen',
+  slA:I=>'Schrittlänge in '+(I?'Zoll':'Zentimetern'),hA:I=>I?'Größe, Fuß':'Größe in Zentimetern',wA:I=>'Gewicht in '+(I?'Pfund':'Kilogramm'),
+  mSex:'Wähl Frau oder Mann. Davon hängen die geschätzte Schrittlänge und der Ruheumsatz ab.',mH:I=>'Die Größe sollte zwischen '+(I?'3 ft 4 in und 8 ft 2 in':'100 und 250 cm')+' liegen.',
+  mW:I=>'Das Gewicht sollte zwischen '+(I?'66 und 660 lb':'30 und 300 kg')+' liegen.',mAge:'Das Alter sollte zwischen 13 und 110 liegen.',mSl:I=>'Die Schrittlänge sollte zwischen '+(I?'12 und 51 in':'30 und 130 cm')+' liegen, oder lass das Feld leer.',
+  detUp:'Angaben aktualisiert',calOn:'Kalorien sind an',detRm:'Angaben gelöscht',gcNoT:'Deine Besuche werden nicht gezählt',gcYesT:'Deine Besuche werden gezählt',
+  copied:'Kopiert. Füg es in eine Notiz ein, um es sicher aufzubewahren.',copyBlk:'Kopieren wurde blockiert, deshalb stehen deine Daten im Feld oben. Markier sie und kopier sie von Hand.',
+  restored:n=>n===1?'1 Eintrag wiederhergestellt.':n+' Einträge wiederhergestellt.',badBk:'Das sieht nicht nach einer Sicherung von dieser Seite aus.',
+  wipeAll:'Alle Daten löschen',wipeAllA:'Nochmal tippen, um alles zu löschen',wipeTop:'Alles löschen',wipeTopA:'Nochmal tippen zum Löschen',allDel:'Alle Daten gelöscht',
+  how:c=>`<h3>Formeln</h3>${P([['Schrittlänge (m)',c.sl?'deine gemessene Schrittlänge':c.k+' × Größe (cm) / 100'],['Strecke (m)','Schritte × Schrittlänge'],['Minuten','eingetragene Minuten, sonst Strecke / 75'],['Netto-kcal','0,0005 × Gewicht (kg) × Strecke (m)'],['Grundumsatz (kcal/Tag)','10 × Gewicht + 6,25 × Größe − 5 × Alter '+c.sx],['Ruhe-kcal','Grundumsatz / 1440 × Minuten'],['Brutto-kcal','Netto + Ruhe']])}
+<h3>Werte für ${c.vn}</h3><ul><li>Schritte: ${c.steps}</li><li>Schrittlänge: ${c.slv} m (${c.sl?'von dir gemessen':'aus deiner Größe geschätzt'})</li><li>Strecke: ${c.d} m</li><li>Gewicht: ${c.w} kg (dein letzter Wert)</li><li>Größe: ${c.h} cm</li>
+<li>Minuten: ${c.mn}${c.est?' ('+c.giv+' eingetragen, '+c.eg+' geschätzt bei 4,5 km/h)':''}</li><li>Grundumsatz: ${c.age?c.bmr+' kcal/Tag, Alter '+c.age:'trag dein Alter ein'}</li>
+<li>Netto: ${c.net} kcal${c.age?' · Ruhe: '+c.rest+' kcal · Brutto: '+c.gross+' kcal':''}</li></ul>
+<h3>Annahmen</h3><ul><li>Ebener Boden, keine Steigung.</li><li>Von Hand eingetragene Schritte bekommen Minuten aus deinem Tempo, auch solche von vor dem Festlegen. Ohne Tempo werden 4,5 km/h (75 m/min) angenommen.</li><li>Schrittlänge aus der Größe geschätzt, außer du hast sie gemessen.</li><li>Abgerundet, nie aufgerundet. Keine Boni oder Multiplikatoren.</li><li>Der Ruhewert von 3,5 ml/kg/min aus der vollständigen ACSM-Gleichung entfällt, weil er den Ruheumsatz überschätzt. Nur der Nettowert sollte zu einem Tagesverbrauch addiert werden, der den Grundumsatz schon enthält.</li><li>Die Gehgleichung ist für 50–100 m/min (3–6 km/h) validiert.</li></ul>
+<p><b>Tipp:</b> Miss deine Schrittlänge: Geh 10 normale Schritte, miss die Strecke mit einem Maßband, teil sie durch 10 und trag sie bei deinen Angaben ein. Das verbessert die Genauigkeit am meisten.</p>
+<h3>Quellen</h3>${SRC('metabolische Gleichung fürs Gehen','Gleichung für den Grundumsatz','warum der Ruhewert von 3,5 ml/kg/min nicht verwendet wird')}`},
+
+fr:{title:'Compteur de pas'+NB+': vos minutes de marche en pas, gratuit',h1:'Compteur de pas',tag:'Comptez vos pas pendant quelques minutes, une seule fois. Ensuite, notez vos minutes de marche et obtenez vos pas, à votre rythme.',
+  note:'Enregistré uniquement<br>sur cet appareil.<br><b>Vos marches ne le<br>quittent jamais.</b>',bk:'Sauvegarder',prevD:'Jour précédent',nextD:'Jour suivant',toToday:'Revenir à aujourd’hui',
+  sMin:'minutes',sLeft:'restants',sLeftMin:'min restantes',sKcal:'kcal en plus',logT:'Noter le temps',logS:'Noter les pas',
+  npT:'Noter le temps nécessite votre rythme.',setPace:'Définir votre rythme',ncT:'Voir les calories brûlées.',addDet:'Ajouter vos infos',
+  week7:'7 derniers jours',paceH:'Votre rythme',cnt:'Minutes comptées',cntHint:'Combien de temps vous avez marché en comptant vos pas.',stCnt:'Pas comptés',
+  goalL:'Objectif quotidien',goalA:'Objectif quotidien en pas',paceNote:'Changer votre rythme ne concerne que les marches notées à partir de maintenant.',
+  calH:'Calories',edit:'Modifier',paceOut:'Rythme hors de la plage validée'+NB+'; estimation moins fiable.',howQ:'Comment est-ce calculé'+NB+'?',
+  units:'Unités',met:'Métrique',imp:'Impérial',sexA:'Sexe',fem:'Femme',male:'Homme',hgt:'Taille',wgt:'Poids',age:'Âge',sl:'Longueur de pas',opt:'facultatif',yrs:'ans',ageA:'Âge en années',hInA:'Taille, pouces',
+  measure:'Pour la mesurer'+NB+': faites 10 pas normaux, mesurez la distance avec un mètre ruban et divisez par 10. Laissez vide pour l’estimer d’après votre taille.',
+  showCal:'Voir mes calories',cancel:'Annuler',rmDet:'Supprimer mes infos',acsm:'Une estimation prudente avec l’équation de marche de l’ACSM, sur terrain plat. Enregistrée uniquement sur cet appareil, comme vos marches.',
+  bkH:'Sauvegarde et restauration',
+  warn:'<b>Votre journal n’existe que dans ce navigateur.</b> Il n’y a pas de compte et <b>vos marches ne sont jamais stockées en ligne ni envoyées nulle part</b>, donc <b>il n’y a pas d’autre copie</b>. <b>Effacer vos données de navigation</b> (cookies, données de sites) le supprime, et Safari peut aussi le faire si vous n’ouvrez pas cette page pendant environ une semaine.',
+  bkHint:'<b>Copiez vos données de temps en temps</b> et gardez-les en lieu sûr, par exemple dans une note ou un e-mail à vous-même. Collez-les ici pour les restaurer.',
+  copy:'Copier mes données',pasteP:'Collez la sauvegarde ici',restore:'Restaurer depuis la sauvegarde collée',
+  wipeHint:'Supprime toutes les marches, votre rythme et vos infos de calories de cet appareil, et vous devrez redéfinir votre rythme. <b>Copiez d’abord vos données</b> si vous pourriez en avoir besoin.',
+  aboutH:'Des pas à partir des minutes de marche',aboutP:'Les téléphones et les montres ratent souvent des pas quand vous marchez à l’intérieur, sur un tapis de course ou avec le téléphone posé sur le bureau. Comptez vos pas pendant quelques minutes, une fois, et Compteur de pas apprend votre rythme. Ensuite, notez combien de minutes vous avez marché et il calcule les pas. Gratuit, sans inscription, sans publicité.',
+  priv:`Confidentialité${NB}: vos marches ne quittent jamais cet appareil. Nous comptons les visites et les pays de façon anonyme avec ${GC}${NB}: pas de cookies, aucune adresse IP enregistrée, rien qui vous identifie.`,
+  suSub:'Noter le temps convertit vos minutes de marche en pas selon votre rythme'+NB+'; réglez-le donc sur votre façon de marcher.',
+  suHint:'Marchez à votre rythme habituel pendant quelques minutes et comptez vos pas. Indiquez ici combien de temps vous avez marché, puis en dessous les pas comptés.',
+  start:'Commencer',later:'Vous pourrez les modifier plus tard.',chT:'Comment voulez-vous commencer'+NB+'?',
+  chSub:'Noter le temps convertit des minutes en pas, il a donc besoin de votre rythme de marche. Vous pouvez aussi commencer par noter des pas comptés vous-même, et définir votre rythme plus tard.',
+  chPace:'Définir mon rythme',chSteps:'Juste noter des pas pour l’instant',chBack:'Continuer à regarder',pvA:'Aperçu',pvT:'<b>Ce n’est qu’un aperçu.</b><br>Définissez votre rythme pour commencer.',
+  privA:'Confidentialité',gcT:'<b>Vos marches ne quittent jamais cet appareil.</b><br>Nous comptons les visites de façon anonyme avec GoatCounter'+NB+': page, site d’origine, navigateur, appareil, taille d’écran et pays. Pas de cookies, pas d’adresse IP, rien de personnel.',
+  gcNo:'Ne pas me compter',gcOk:'Compris',logBy:'Noter par',mMin:'Minutes',mSt:'Pas',saveW:'Enregistrer',undo:'Annuler',langA:'Langue',
+  today:'aujourd’hui',yday:'hier',prog:(o,n)=>'Progression '+(o<-1?'du ':'d’')+n,walks:(o,n)=>'Marches '+(o<-1?'du ':'d’')+n,
+  kLbl:(o,n)=>'Calories en plus brûlées en marchant '+(o<-1?'le ':'')+n,forD:(o,n)=>' pour '+(o<-1?'le ':'')+n,logA:'Noter une marche',of:x=>'sur '+x+' pas',
+  gross:x=>'Total pendant la marche (dépense au repos incluse)'+NB+': <b>'+x+'</b> kcal',grossNo:'Ajoutez votre âge pour voir le total pendant vos marches, dépense au repos incluse.',
+  years:a=>a+' ans',stepW:x=>'pas de '+x,calNo:'Ajoutez vos infos pour voir à peu près combien de calories vos marches brûlent.',
+  empty0:'Pas encore de marche aujourd’hui. Touchez Noter le temps ou Noter les pas quand vous en terminez une.',emptyP:'Aucune marche ce jour-là. Touchez Noter le temps ou Noter les pas pour ajouter une marche oubliée.',
+  stepsN:x=>x+' pas',hand:'saisis à la main',minsN:m=>m+' min',delW:'Supprimer cette marche',barA:(d,x)=>d+NB+': '+x+' pas, afficher ce jour',
+  stepsIn:m=>'Pas en '+m+(m>1?' minutes':' minute'),perMin:x=>'Environ '+x+' pas par minute',locked:'Verrouillé',unlocked:'Déverrouillé',
+  lockH:'Verrouillés pour éviter de les bouger par erreur. Touchez <b>Verrouillé</b> pour les modifier.',unlockH:'Touchez <b>Déverrouillé</b> quand vous avez fini pour les verrouiller à nouveau.',
+  lockA:'Curseurs verrouillés, toucher pour déverrouiller',unlockA:'Curseurs déverrouillés, toucher pour verrouiller',goalH:x=>'Environ '+x+' minutes de marche à votre rythme',goalNo:'Définissez votre rythme pour voir combien de temps cela prend',
+  gcOff:'Vos visites ne sont pas comptées.',gcOn:'Vos visites sont comptées de façon anonyme.',gcTogOff:'Compter à nouveau mes visites',gcTogOn:'Ne pas compter mes visites',
+  notNow:'Pas maintenant',look:'D’abord jeter un coup d’œil',minutes:'minutes',minute:'minute',steps:'pas',minus:'Moins',plus:'Plus',
+  pvAdd:b=>'Ajoute '+b+' pas',pvEq:b=>'≈ '+b+' pas',pvMin:b=>' · ≈'+b+' min',xk:b=>' · '+b+' kcal en plus',walkDel:'Marche supprimée',logged:x=>x+' pas notés',
+  slA:I=>'Longueur de pas en '+(I?'pouces':'centimètres'),hA:I=>I?'Taille, pieds':'Taille en centimètres',wA:I=>'Poids en '+(I?'livres':'kilogrammes'),
+  mSex:'Choisissez femme ou homme. Cela détermine l’estimation de la longueur de pas et la dépense au repos.',mH:I=>'La taille doit être comprise entre '+(I?'3 ft 4 in et 8 ft 2 in':'100 et 250 cm')+'.',
+  mW:I=>'Le poids doit être compris entre '+(I?'66 et 660 lb':'30 et 300 kg')+'.',mAge:'L’âge doit être compris entre 13 et 110 ans.',mSl:I=>'La longueur de pas doit être comprise entre '+(I?'12 et 51 in':'30 et 130 cm')+', ou laissez vide.',
+  detUp:'Infos mises à jour',calOn:'Calories activées',detRm:'Infos supprimées',gcNoT:'Vos visites ne seront pas comptées',gcYesT:'Vos visites seront comptées',
+  copied:'Copié. Collez-le dans une note pour le garder en sécurité.',copyBlk:'La copie a été bloquée, vos données sont donc dans le champ ci-dessus. Sélectionnez-les et copiez-les à la main.',
+  restored:n=>n===1?'1 marche restaurée.':n+' marches restaurées.',badBk:'Cela ne ressemble pas à une sauvegarde de cette page.',
+  wipeAll:'Supprimer toutes les données',wipeAllA:'Touchez encore pour tout supprimer',wipeTop:'Tout supprimer',wipeTopA:'Touchez encore pour supprimer',allDel:'Toutes les données supprimées',
+  how:c=>`<h3>Formules</h3>${P([['longueur de pas (m)',c.sl?'votre longueur de pas mesurée':c.k+' × taille (cm) / 100'],['distance (m)','pas × longueur de pas'],['minutes','minutes notées, sinon distance / 75'],['kcal nettes','0,0005 × poids (kg) × distance (m)'],['MB (kcal/jour)','10 × poids + 6,25 × taille − 5 × âge '+c.sx],['kcal au repos','MB / 1440 × minutes'],['kcal brutes','nettes + repos']])}
+<h3>Valeurs pour ${c.vn}</h3><ul><li>Pas${NB}: ${c.steps}</li><li>Longueur de pas${NB}: ${c.slv} m (${c.sl?'mesurée par vous':'estimée d’après votre taille'})</li><li>Distance${NB}: ${c.d} m</li><li>Poids${NB}: ${c.w} kg (le plus récent)</li><li>Taille${NB}: ${c.h} cm</li>
+<li>Minutes${NB}: ${c.mn}${c.est?' ('+c.giv+' notées, '+c.eg+' estimées à 4,5 km/h)':''}</li><li>MB${NB}: ${c.age?c.bmr+' kcal/jour, âge '+c.age:'ajoutez votre âge'}</li>
+<li>Nettes${NB}: ${c.net} kcal${c.age?' · repos'+NB+': '+c.rest+' kcal · brutes'+NB+': '+c.gross+' kcal':''}</li></ul>
+<h3>Hypothèses</h3><ul><li>Terrain plat, sans pente.</li><li>Les pas saisis à la main reçoivent des minutes d’après votre rythme, y compris ceux notés avant de le définir. Sans rythme, 4,5 km/h (75 m/min) est utilisé.</li><li>Longueur de pas estimée d’après la taille, sauf si vous l’avez mesurée.</li><li>Arrondi vers le bas, jamais vers le haut. Ni bonus ni multiplicateur.</li><li>La valeur de repos de 3,5 ml/kg/min de l’équation complète de l’ACSM est omise, car elle surestime la dépense au repos. Seul le chiffre net doit s’ajouter à une dépense quotidienne qui inclut déjà le MB (métabolisme de base).</li><li>L’équation de marche est validée pour 50–100 m/min (3–6 km/h).</li></ul>
+<p><b>Astuce${NB}:</b> mesurez votre longueur de pas${NB}: faites 10 pas normaux, mesurez la distance avec un mètre ruban, divisez par 10 et saisissez-la dans vos infos. C’est ce qui améliore le plus la précision.</p>
+<h3>Sources</h3>${SRC('équation métabolique de la marche','équation du MB','pourquoi la valeur de repos de 3,5 ml/kg/min n’est pas utilisée')}`}
+};
+const det=()=>{for(const l of navigator.languages||[navigator.language]){const b=String(l).slice(0,2).toLowerCase();if(T[b])return b}return'en'};
+let LG=(l=>T[l]?l:det())(ls('st-lang')),LOC='en-GB';// LOC: dates and numbers ('en-GB' gives 10,000 and 6 December)
+const cap=s=>s[0].toUpperCase()+s.slice(1),tr=(k,...a)=>{let v=T[LG][k];if(v==null)v=T.en[k];return typeof v==='function'?v(...a):v};
+for(const e of document.querySelectorAll('[data-i]'))T.en[e.dataset.i]=e.innerHTML;
+for(const e of document.querySelectorAll('[data-il]'))T.en[e.dataset.il]=e.getAttribute('aria-label');
+for(const e of document.querySelectorAll('[data-ip]'))T.en[e.dataset.ip]=e.placeholder;
+T.en.title=document.title;
 const perMin=()=>S.rate2/S.rmin;
 const sv=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v};
 // Walking calories, conservative (see "How is this calculated?"): NET = ACSM horizontal term only, no resting 3.5 and no grade term;
@@ -318,7 +567,7 @@ function walkKcal({steps,weight_kg:w,height_cm:h,age_years:a,sex,walking_minutes
     bmr=a>0?10*w+6.25*h-5*a+(sex==='male'?5:-161):null,rest=bmr==null?null:bmr/1440*min;
   return{step_length_m:sl,distance_m:d,walking_minutes:min,estMin:!given,net_walk_kcal:net,bmr_kcal_day:bmr,rest_kcal:rest,gross_kcal:rest==null?null:net+rest,
     paceOut:given&&steps>0&&(d/wm<50||d/wm>100)}}
-const fl=n=>Math.floor(n).toLocaleString('en-US');// calories always round down
+const fl=n=>Math.floor(n).toLocaleString(LOC);// calories always round down
 const kcalOf=(steps,mins)=>{const B=S.body;return B&&walkKcal({steps,weight_kg:B.w,height_cm:B.h,age_years:B.age,sex:B.sex==='m'?'male':'female',walking_minutes:mins,step_length_m_override:B.sl})};
 const kcalL=l=>kcalOf(l.steps,l.mins);// hand-entered steps have mins from the pace, or 0 (older ones, or no pace)
 const stMin=s=>S.paced&&s>0?Math.max(1,Math.round(s/perMin())):0;
@@ -337,91 +586,80 @@ function setMode(m){
   vals[mode]=getMins()||vals[mode];mode=m;const C=MODES[m];
   $('modeMin').setAttribute('aria-pressed',String(m==='min'));$('modeSt').setAttribute('aria-pressed',String(m==='st'));
   $('stepper').classList.toggle('st',m==='st');
-  $('mins').max=C.max;$('mins').value=vals[m];$('mins').setAttribute('aria-label',C.unit[0].toUpperCase()+C.unit.slice(1));$('unit').textContent=C.unit;
+  $('mins').max=C.max;$('mins').value=vals[m];$('mins').setAttribute('aria-label',tr(m==='min'?'mMin':'mSt'));$('unit').textContent=tr(C.unit);
   for(const[id,d]of[['m5',-C.b],['m1',-C.s],['p1',C.s],['p5',C.b]]){const sm=Math.abs(d)===C.s&&m==='min';
     $(id).textContent=(d<0?'−':'+')+(sm?'':m==='st'?(Math.abs(d)>=1000?Math.abs(d)/1000+'k':Math.abs(d)):Math.abs(d));
-    $(id).setAttribute('aria-label',(d<0?'Minus ':'Plus ')+fmt(Math.abs(d))+' '+(Math.abs(d)===1?C.one:C.unit))}
+    $(id).setAttribute('aria-label',tr(d<0?'minus':'plus')+' '+fmt(Math.abs(d))+' '+tr(Math.abs(d)===1?C.one:C.unit))}
   $('chips').innerHTML=C.quick.map(v=>`<button data-m="${v}">${m==='st'?fmt(v):v}</button>`).join('');
   updatePv();
 }
 
 function render(){
-  const tk=dayKey(vDay()),vn=vName(),Vn=vn[0].toUpperCase()+vn.slice(1);
-  $('dLbl').textContent=Vn;$('dNext').disabled=vo>=0;$('dToday').style.visibility=vo?'':'hidden';$('dial').setAttribute('aria-label',Vn+(vo?'':"'s")+' progress');
-  $('wTitle').textContent=vo<-1?'Walks on '+vn:Vn+"'s walks";$('kLbl').textContent='Extra calories burned by walking '+(vo<-1?'on ':'')+vn;
+  const tk=dayKey(vDay()),vn=vName(),Vn=cap(vn);
+  $('dLbl').textContent=Vn;$('dNext').disabled=vo>=0;$('dToday').style.visibility=vo?'':'hidden';$('dial').setAttribute('aria-label',tr('prog',vo,vn));
+  $('wTitle').textContent=tr('walks',vo,vn);$('kLbl').textContent=tr('kLbl',vo,vn);
   const today=S.logs.filter(l=>dayKey(l.ts)===tk).sort((a,b)=>b.ts-a.ts);
   const steps=today.reduce((s,l)=>s+l.steps,0), mins=today.reduce((s,l)=>s+l.mins,0);
-  const now=new Date();$('today').innerHTML=now.toLocaleDateString('en-GB',{weekday:'long'})+', <span style="white-space:nowrap">'+now.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'</span>';
+  const now=new Date();$('today').innerHTML=cap(now.toLocaleDateString(LOC,{weekday:'long'}))+', <span style="white-space:nowrap">'+now.toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'})+'</span>';
   $('tSteps').textContent=fmt(steps);
-  $('tGoal').textContent='of '+fmt(S.goal)+' steps';
+  $('tGoal').textContent=tr('of',fmt(S.goal));
   $('tMin').textContent=fmt(mins);
   const left=Math.max(0,S.goal-steps);
   $('tLeft').textContent=fmt(left);
   $('tLeftMin').textContent=S.paced?fmt(Math.ceil(left/perMin())):'–';
   const B=S.body,K=B?today.map(kcalL):[],sum=k=>K.reduce((s,r)=>s+r[k],0),net=sum('net_walk_kcal');
   $('kcalSt').hidden=!B;$('tKcal').textContent=fl(net);$('calRes').hidden=!B||calEd;
-  if(B&&!calEd){const r0=kcalOf(0,0),d=sum('distance_m'),mn=sum('walking_minutes'),est=K.some(r=>r.estMin),giv=K.filter(r=>!r.estMin).reduce((s,r)=>s+r.walking_minutes,0),n1=x=>x.toLocaleString('en-US',{maximumFractionDigits:1});
+  if(B&&!calEd){const r0=kcalOf(0,0),d=sum('distance_m'),mn=sum('walking_minutes'),giv=K.filter(r=>!r.estMin).reduce((s,r)=>s+r.walking_minutes,0),n1=x=>x.toLocaleString(LOC,{maximumFractionDigits:1}),rest=sum('rest_kcal');
     $('cNet').textContent=fl(net);$('cPace').hidden=!K.some(r=>r.paceOut);
-    $('cGross').innerHTML=B.age?'Total during walk (includes resting burn): <b>'+fl(net+sum('rest_kcal'))+'</b> kcal':'Add your age to see the total during your walks, resting burn included.';
-    $('cHow').innerHTML=`<h3>Formulas</h3><pre>step length (m) = ${B.sl?'your measured step length':(B.sex==='m'?'0.415':'0.413')+' × height (cm) / 100'}
-distance (m)    = steps × step length
-minutes         = logged minutes, or distance / 75 if not given
-net kcal        = 0.0005 × weight (kg) × distance (m)
-BMR (kcal/day)  = 10 × weight + 6.25 × height − 5 × age ${B.sex==='m'?'+ 5':'− 161'}
-resting kcal    = BMR / 1440 × minutes
-gross kcal      = net + resting</pre>
-<h3>Values for ${vn}</h3><ul><li>Steps: ${fmt(steps)}</li><li>Step length: ${r0.step_length_m.toFixed(3)} m (${B.sl?'measured by you':'estimated from your height'})</li><li>Distance: ${n1(d)} m</li><li>Weight: ${n1(B.w)} kg (your latest)</li><li>Height: ${n1(B.h)} cm</li>
-<li>Minutes: ${n1(mn)}${est?' ('+n1(giv)+' logged, '+n1(mn-giv)+' estimated at 4.5 km/h)':''}</li><li>BMR: ${B.age?r0.bmr_kcal_day.toLocaleString('en-US',{maximumFractionDigits:2})+' kcal/day, age '+B.age:'add your age'}</li>
-<li>Net: ${fl(net)} kcal${B.age?' · resting: '+fl(sum('rest_kcal'))+' kcal · gross: '+fl(net+sum('rest_kcal'))+' kcal':''}</li></ul>
-<h3>Assumptions</h3><ul><li>Flat ground, no incline.</li><li>Steps entered by hand get minutes from your pace, including ones logged before you set it. Without a pace, 4.5 km/h (75 m/min) is used.</li><li>Step length estimated from height unless you measured it.</li><li>Rounded down, never up. No bonuses or multipliers.</li><li>The resting 3.5 ml/kg/min of the full ACSM equation is left out, as it overestimates resting burn. Only the net number should be added to a daily burn that already includes BMR.</li><li>The walking equation is validated for 50–100 m/min (3–6 km/h).</li></ul>
-<p><b>Tip:</b> Measure your step length: walk 10 normal steps, measure the distance with a tape, divide by 10, and enter it in settings. This is the biggest accuracy improvement.</p>
-<h3>Sources</h3><ul><li>ACSM's Guidelines for Exercise Testing and Prescription, metabolic equation for walking</li><li>Mifflin MD, St Jeor ST et al. (1990), Am J Clin Nutr: BMR equation</li><li>Byrne NM et al. (2005), Med Sci Sports Exerc: why the 3.5 ml/kg/min resting value is not used</li></ul>`}
+    $('cGross').innerHTML=B.age?tr('gross',fl(net+rest)):tr('grossNo');
+    $('cHow').innerHTML=tr('how',{vn,sl:!!B.sl,k:(B.sex==='m'?.415:.413).toLocaleString(LOC),sx:B.sex==='m'?'+ 5':'− 161',steps:fmt(steps),slv:r0.step_length_m.toLocaleString(LOC,{minimumFractionDigits:3,maximumFractionDigits:3}),
+      d:n1(d),w:n1(B.w),h:n1(B.h),mn:n1(mn),est:K.some(r=>r.estMin),giv:n1(giv),eg:n1(mn-giv),age:B.age,bmr:B.age&&r0.bmr_kcal_day.toLocaleString(LOC,{maximumFractionDigits:2}),net:fl(net),rest:fl(rest),gross:fl(net+rest)})}
   $('needCal').hidden=!!B||!S.setup;
   $('calForm').hidden=!calEd;$('calEdit').hidden=!B||calEd;$('calDel').hidden=!B;$('calAdd').hidden=!!B||calEd;
-  $('calSum').textContent=B?[B.sex==='m'?'Male':'Female',B.age&&B.age+' years',hTxt(B),wTxt(B),B.sl&&'step '+slTxt(B)].filter(Boolean).join(', ')+'.':'Add your details to see roughly how many calories your walks burn.';
+  $('calSum').textContent=B?[tr(B.sex==='m'?'male':'fem'),B.age&&tr('years',B.age),hTxt(B),wTxt(B),B.sl&&tr('stepW',slTxt(B))].filter(Boolean).join(', ')+'.':tr('calNo');
   $('calSum').hidden=calEd&&!!B;
   const pct=Math.min(1,steps/S.goal);
   $('arc').style.strokeDashoffset=String(540.35*(1-pct));
   const list=$('list');list.textContent='';
-  if(!today.length){const p=document.createElement('p');p.className='empty';p.textContent=vo?'No walks on this day. Tap Log time or Log steps to add one you forgot.':'No walks yet today. Tap Log time or Log steps when you finish one.';list.appendChild(p)}
+  if(!today.length){const p=document.createElement('p');p.className='empty';p.textContent=tr(vo?'emptyP':'empty0');list.appendChild(p)}
   for(const l of today){
     const li=document.createElement('li');li.className='entry';
-    const t=document.createElement('span');t.className='t';t.textContent=new Date(l.ts).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    const t=document.createElement('span');t.className='t';t.textContent=new Date(l.ts).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});
     const w=document.createElement('span');w.className='w';
-    const b=document.createElement('b');b.textContent=fmt(l.steps)+' steps';
-    w.append(b,document.createTextNode(l.manual?' · '+(l.mins?'≈'+l.mins+' min, ':'')+'entered by hand':' · '+l.mins+' min'));
+    const b=document.createElement('b');b.textContent=tr('stepsN',fmt(l.steps));
+    w.append(b,document.createTextNode(' · '+(l.manual?(l.mins?'≈'+tr('minsN',l.mins)+', ':'')+tr('hand'):tr('minsN',l.mins))));
     if(B){const k=document.createElement('span');k.style.whiteSpace='nowrap';const r=kcalL(l);k.textContent=' · '+fl(r.net_walk_kcal)+' kcal';w.append(k);
-      if(r.paceOut){const n=document.createElement('small');n.className='pn';n.style.display='block';n.textContent='Pace outside validated range; estimate less reliable.';w.append(n)}}
-    const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','Delete this walk');
+      if(r.paceOut){const n=document.createElement('small');n.className='pn';n.style.display='block';n.textContent=tr('paceOut');w.append(n)}}
+    const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label',tr('delW'));
     x.addEventListener('click',()=>del(l.id));
     li.append(t,w,x);list.appendChild(li);
   }
   const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
   const tot=days.map(d=>{const k=dayKey(d);return S.logs.filter(l=>dayKey(l.ts)===k).reduce((s,l)=>s+l.steps,0)});
   const max=Math.max(S.goal,...tot);
-  $('week').innerHTML=days.map((d,i)=>`<button class="bar${i===6?' today':''}${i-6===vo?' on':''}" data-o="${i-6}" aria-label="${d.toLocaleDateString('en-GB',{weekday:'long'})}: ${fmt(tot[i])} steps, show this day"${i-6===vo?' aria-current="date"':''}><span class="d">${d.toLocaleDateString('en-GB',{weekday:'short'})}</span><span class="tr"><span class="fl" style="display:block;width:${(tot[i]/max*100).toFixed(1)}%"></span></span><span class="n">${fmt(tot[i])}</span></button>`).join('');
-  const lbl='Steps in '+S.rmin+' minute'+(S.rmin>1?'s':'');
+  $('week').innerHTML=days.map((d,i)=>`<button class="bar${i===6?' today':''}${i-6===vo?' on':''}" data-o="${i-6}" aria-label="${tr('barA',d.toLocaleDateString(LOC,{weekday:'long'}),fmt(tot[i]))}"${i-6===vo?' aria-current="date"':''}><span class="d">${d.toLocaleDateString(LOC,{weekday:'short'})}</span><span class="tr"><span class="fl" style="display:block;width:${(tot[i]/max*100).toFixed(1)}%"></span></span><span class="n">${fmt(tot[i])}</span></button>`).join('');
+  const lbl=tr('stepsIn',S.rmin);
   for(const[r,m]of[['rate','rmin'],['suRate','suRmin']]){$(r).min=1;$(r).max=300*S.rmin;$(r).value=S.rate2;sv(r+'Out',fmt(S.rate2));$(r+'Lbl').textContent=lbl;$(m).value=S.rmin;sv(m+'Out',S.rmin)}
-  $('rateHint').textContent='About '+fmt(perMin())+' steps per minute';// display only, walks use the exact rate
+  $('rateHint').textContent=tr('perMin',fmt(perMin()));// display only, walks use the exact rate
   $('goal').value=S.goal;sv('goalOut',fmt(S.goal));
   const L=S.locked!==false;
   $('rate').disabled=L;$('rmin').disabled=L;$('goal').disabled=L;for(const n of['rminOut','rateOut','goalOut']){$(n).readOnly=L;$(n).tabIndex=L?-1:0}
   $('lock').setAttribute('aria-pressed',String(L));
   $('lock').innerHTML=(L
-    ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Locked'
-    :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>Unlocked');
+    ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'+tr('locked')
+    :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>'+tr('unlocked'));
   $('lockHint').innerHTML=L
-    ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3v.01"/></svg><span>Locked so they don’t move by accident. Tap <b>Locked</b> to change them.</span>'
-    :'<span>Tap <b>Unlocked</b> when you’re done to lock them again.</span>';
-  $('lock').setAttribute('aria-label',L?'Sliders locked, tap to unlock':'Sliders unlocked, tap to lock');
-  $('goalHint').textContent=S.paced?'About '+fmt(S.goal/perMin())+' minutes of walking at your pace':'Set your pace to see how long that takes';
+    ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3v.01"/></svg><span>'+tr('lockH')+'</span>'
+    :'<span>'+tr('unlockH')+'</span>';
+  $('lock').setAttribute('aria-label',tr(L?'lockA':'unlockA'));
+  $('goalHint').textContent=S.paced?tr('goalH',fmt(S.goal/perMin())):tr('goalNo');
   const card=!S.setup&&!peek||paceOpen;
   $('setup').hidden=!card;if(card)$('setup').classList.remove('bye');$('choice').hidden=!choice;
   $('gcBar').hidden=!!ls('st-gc');document.body.classList.toggle('gcing',!$('gcBar').hidden);
   $('peekBar').hidden=!!S.setup||!peek||choice||!$('gcBar').hidden;document.body.classList.toggle('peeking',!S.setup&&peek);$('app').inert=!S.setup||paceOpen;
-  const gcOff=ls('skipgc')==='t';$('gcSt').textContent=gcOff?'Your visits are not counted.':'Your visits are counted anonymously.';
-  $('gcTog').textContent=gcOff?'Count my visits again':'Don’t count my visits';
-  $('suPeek').textContent=S.setup?'Not now':'Take a look around first';
+  const gcOff=ls('skipgc')==='t';$('gcSt').textContent=tr(gcOff?'gcOff':'gcOn');
+  $('gcTog').textContent=tr(gcOff?'gcTogOff':'gcTogOn');
+  $('suPeek').textContent=tr(S.setup?'notNow':'look');
   $('logMin').classList.toggle('off',!S.paced);$('needPace').hidden=!S.paced?!S.setup:true;
   $('suRateHint').textContent=$('rateHint').textContent;
   $('suGoal').value=S.goal;sv('suGoalOut',fmt(S.goal));$('suGoalHint').textContent=$('goalHint').textContent;
@@ -431,14 +669,14 @@ gross kcal      = net + resting</pre>
 function getMins(){let m=parseInt($('mins').value,10);if(!(m>0))m=0;return Math.min(MODES[mode].max,m)}
 function setMins(m){$('mins').value=Math.max(0,Math.min(MODES[mode].max,m));updatePv()}
 function updatePv(){
-  const m=getMins();$('mins').classList.toggle('long',mode==='min'&&m>99);$('unit').textContent=mode==='min'&&m===1?'minute':MODES[mode].unit;$('save').disabled=!m;
-  const st=mode==='st'?m:m*perMin(),r=S.body&&m&&kcalOf(Math.round(st),mode==='st'?stMin(m):m),sm=mode==='st'&&stMin(m),kc=r?' · <b>'+fl(r.net_walk_kcal)+'</b> extra kcal'+(r.paceOut?'<br><small class="hint pn">Pace outside validated range; estimate less reliable.</small>':''):'';
-  $('pvWrap').innerHTML=(mode==='st'?'Adds <b id="pv">':'≈ <b id="pv">')+fmt(st)+'</b> steps'+(sm?' · ≈<b>'+fmt(sm)+'</b> min':'')+kc;
+  const m=getMins();$('mins').classList.toggle('long',mode==='min'&&m>99);$('unit').textContent=tr(mode==='min'&&m===1?'minute':MODES[mode].unit);$('save').disabled=!m;
+  const st=mode==='st'?m:m*perMin(),r=S.body&&m&&kcalOf(Math.round(st),mode==='st'?stMin(m):m),sm=mode==='st'&&stMin(m),kc=r?tr('xk','<b>'+fl(r.net_walk_kcal)+'</b>')+(r.paceOut?'<br><small class="hint pn">'+tr('paceOut')+'</small>':''):'';
+  $('pvWrap').innerHTML=tr(mode==='st'?'pvAdd':'pvEq','<b id="pv">'+fmt(st)+'</b>')+(sm?tr('pvMin','<b>'+fmt(sm)+'</b>'):'')+kc;
   for(const c of $('chips').children)c.classList.toggle('on',+c.dataset.m===m);
 }
 
 let opener=null;
-function openSheet(m){opener=$(m==='st'?'logSt':'logMin');$('shT').textContent='Log a walk'+(vo?' for '+vName():'');setMode(m);$('modeMin').parentNode.style.display=S.paced?'':'none';document.body.classList.add('open');setTimeout(()=>$('save').focus(),260)}
+function openSheet(m){opener=$(m==='st'?'logSt':'logMin');$('shT').textContent=tr('logA')+(vo?tr('forD',vo,vName()):'');setMode(m);$('modeMin').parentNode.style.display=S.paced?'':'none';document.body.classList.add('open');setTimeout(()=>$('save').focus(),260)}
 function closeSheet(){document.body.classList.remove('open');if(opener)opener.focus()}
 
 let last=null,tt=null;
@@ -449,7 +687,7 @@ function toast(msg,undo){
 function del(id){
   const i=S.logs.findIndex(l=>l.id===id);if(i<0)return;
   const [gone]=S.logs.splice(i,1);save();render();
-  toast('Walk deleted',()=>{S.logs.push(gone);save();render()});
+  toast(tr('walkDel'),()=>{S.logs.push(gone);save();render()});
 }
 
 const openPace=()=>{paceOpen=true;render();$('suT').focus()};
@@ -473,12 +711,12 @@ $('save').addEventListener('click',()=>{
   const m=getMins();if(!m)return;
   const entry={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),ts:vo?vDay().getTime():Date.now(),...(mode==='st'?{mins:stMin(m),steps:m,manual:true}:{mins:m,steps:Math.round(m*perMin())})};
   S.logs.push(entry);save();render();closeSheet();
-  toast(fmt(entry.steps)+' steps logged'+(vo?' for '+vName():''),()=>{S.logs=S.logs.filter(l=>l.id!==entry.id);save();render()});
+  toast(tr('logged',fmt(entry.steps))+(vo?tr('forD',vo,vName()):''),()=>{S.logs=S.logs.filter(l=>l.id!==entry.id);save();render()});
 });
 // calories details form: shown in the user's units, stored metric
-function fillCal(u,h,w,sl){dU=u;const I=u==='imp';$('slU').textContent=I?'in':'cm';$('slIn').setAttribute('aria-label','Step length in '+(I?'inches':'centimetres'));$('slIn').value=sl?(I?Math.round(sl/.0254*10)/10:Math.round(sl*1000)/10):'';$('uMet').setAttribute('aria-pressed',String(!I));$('uImp').setAttribute('aria-pressed',String(I));
+function fillCal(u,h,w,sl){dU=u;const I=u==='imp';$('slU').textContent=I?'in':'cm';$('slIn').setAttribute('aria-label',tr('slA',I));$('slIn').value=sl?(I?Math.round(sl/.0254*10)/10:Math.round(sl*1000)/10):'';$('uMet').setAttribute('aria-pressed',String(!I));$('uImp').setAttribute('aria-pressed',String(I));
   $('hBw').hidden=!I;$('hAu').textContent=I?'ft':'cm';$('wtU').textContent=I?'lb':'kg';$('hA').classList.toggle('sm',I);
-  $('hA').setAttribute('aria-label',I?'Height, feet':'Height in centimetres');$('wt').setAttribute('aria-label','Weight in '+(I?'pounds':'kilograms'));
+  $('hA').setAttribute('aria-label',tr('hA',I));$('wt').setAttribute('aria-label',tr('wA',I));
   const f=h?ftIn(h):['',''];$('hA').value=h?(I?f[0]:Math.round(h)):'';$('hB').value=h?f[1]:'';$('wt').value=w?(I?Math.round(w*2.20462):Math.round(w*10)/10):''}
 function readCal(){const n=id=>parseFloat($(id).value.replace(',','.')),I=dU==='imp';
   return{h:I?(n('hA')*12+(n('hB')||0))*2.54:n('hA'),w:I?n('wt')/2.20462:n('wt'),age:n('age'),sl:n('slIn')*(I?.0254:.01)}}
@@ -491,9 +729,9 @@ for(const[id,u]of[['uMet','met'],['uImp','imp']])$(id).addEventListener('click',
 $('sxF').addEventListener('click',()=>setSex('f'));$('sxM').addEventListener('click',()=>setSex('m'));
 for(const id of['hA','hB','wt','age','slIn'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('calSave').click()});
 $('calSave').addEventListener('click',()=>{const r=readCal(),b=okBody({sex:dSex,...r,u:dU}),I=dU==='imp';
-  $('calMsg').textContent=!dSex?'Pick female or male. It sets your step length estimate and resting burn.':!(r.h>=100&&r.h<=250)?'Height should be between '+(I?'3 ft 4 in and 8 ft 2 in':'100 and 250 cm')+'.':!b?'Weight should be between '+(I?'66 and 660 lb':'30 and 300 kg')+'.':!b.age?'Age should be between 13 and 110.':$('slIn').value.trim()&&!b.sl?'Step length should be between '+(I?'12 and 51 in':'30 and 130 cm')+', or leave it empty.':'';
-  if(!b||!dSex||$('calMsg').textContent)return;const had=!!S.body;S.body=b;calEd=false;save();render();$('calEdit').focus();toast(had?'Details updated':'Calories are on')});
-$('calDel').addEventListener('click',()=>{const old=S.body;S.body=null;calEd=false;save();render();$('calAdd').focus();toast('Details removed',()=>{S.body=old;save();render()})});
+  $('calMsg').textContent=!dSex?tr('mSex'):!(r.h>=100&&r.h<=250)?tr('mH',I):!b?tr('mW',I):!b.age?tr('mAge'):$('slIn').value.trim()&&!b.sl?tr('mSl',I):'';
+  if(!b||!dSex||$('calMsg').textContent)return;const had=!!S.body;S.body=b;calEd=false;save();render();$('calEdit').focus();toast(tr(had?'detUp':'calOn'))});
+$('calDel').addEventListener('click',()=>{const old=S.body;S.body=null;calEd=false;save();render();$('calAdd').focus();toast(tr('detRm'),()=>{S.body=old;save();render()})});
 $('undo').addEventListener('click',()=>{if(last){last();last=null}$('toast').classList.remove('show')});
 $('toBackup').addEventListener('click',e=>{e.preventDefault();$('backup').open=true;$('backup').scrollIntoView({behavior:'smooth',block:'start'});$('backup').querySelector('summary').focus({preventScroll:true})});
 let nt;
@@ -524,12 +762,12 @@ $('peekBack').addEventListener('click',()=>{peek=false;render();$('suT').focus()
 $('suGo').addEventListener('click',()=>{$('setup').classList.add('bye');S.setup=true;S.paced=true;paceOpen=false;save();setTimeout(()=>{render();$('logMin').focus()},250)});
 const gcBack=()=>(choice?$('chT'):!S.setup&&peek?$('peekBack'):!S.setup||paceOpen?$('suT'):$('logSt')).focus();
 $('gcOk').addEventListener('click',()=>{ls('st-gc','1');render();gcBack()});
-$('gcNo').addEventListener('click',()=>{ls('st-gc','1');ls('skipgc','t');render();gcBack();toast('Your visits won’t be counted')});
-$('gcTog').addEventListener('click',()=>{const off=ls('skipgc')==='t';ls('skipgc',off?null:'t');ls('st-gc','1');render();toast(off?'Your visits will be counted':'Your visits won’t be counted')});
+$('gcNo').addEventListener('click',()=>{ls('st-gc','1');ls('skipgc','t');render();gcBack();toast(tr('gcNoT'))});
+$('gcTog').addEventListener('click',()=>{const off=ls('skipgc')==='t';ls('skipgc',off?null:'t');ls('st-gc','1');render();toast(tr(off?'gcYesT':'gcNoT'))});
 $('copy').addEventListener('click',async()=>{
   const txt=JSON.stringify(S);
-  try{await navigator.clipboard.writeText(txt);$('impMsg').textContent='Copied. Paste it into a note to keep it safe.'}
-  catch(e){$('imp').value=txt;$('imp').select();$('impMsg').textContent='Copy was blocked, so your data is in the box above. Select it and copy by hand.'}
+  try{await navigator.clipboard.writeText(txt);$('impMsg').textContent=tr('copied')}
+  catch(e){$('imp').value=txt;$('imp').select();$('impMsg').textContent=tr('copyBlk')}
 });
 $('doImp').addEventListener('click',()=>{
   try{
@@ -538,17 +776,17 @@ $('doImp').addEventListener('click',()=>{
     const logs=p.logs.filter(l=>l&&typeof l.ts==='number'&&typeof l.steps==='number'&&typeof l.mins==='number').map(l=>({id:String(l.id||l.ts),ts:l.ts,mins:Math.round(l.mins),steps:Math.round(l.steps),...(l.manual?{manual:true}:{})}));
     const rm=Math.min(10,Math.max(1,Math.round(+p.rmin||2)));
     S={rmin:rm,rate2:Math.min(300*rm,Math.max(1,Math.round(+p.rate2||82.5*rm))),goal:Math.min(20000,Math.max(2000,+p.goal||10000)),logs,locked:true,setup:true,paced:p.paced!==false,body:okBody(p.body)};calEd=false;
-    save();render();$('impMsg').textContent='Restored '+logs.length+' walks.';$('imp').value='';
-  }catch(e){$('impMsg').textContent="That doesn't look like a backup from this page."}
+    save();render();$('impMsg').textContent=tr('restored',logs.length);$('imp').value='';
+  }catch(e){$('impMsg').textContent=tr('badBk')}
 });
-const wipes=[[$('wipe'),'Delete all data','Tap again to delete everything'],[$('wipeTop'),'Delete all','Tap again to delete']];
-let wt;const disarm=()=>{clearTimeout(wt);for(const[b,t]of wipes){b.classList.remove('arm');b.textContent=t}};
+const wipes=[[$('wipe'),'wipeAll','wipeAllA'],[$('wipeTop'),'wipeTop','wipeTopA']];
+let wt;const disarm=()=>{clearTimeout(wt);for(const[b,k]of wipes){b.classList.remove('arm');b.textContent=tr(k)}};
 for(const[b,,a]of wipes)b.addEventListener('click',()=>{
-  if(!b.classList.contains('arm')){disarm();b.classList.add('arm');b.textContent=a;wt=setTimeout(disarm,6000);return}
+  if(!b.classList.contains('arm')){disarm();b.classList.add('arm');b.textContent=tr(a);wt=setTimeout(disarm,6000);return}
   disarm();const old=S,og=ls('st-gc'),os=ls('skipgc');S=DEF();peek=choice=paceOpen=calEd=false;vo=0;window.scrollTo(0,0);try{localStorage.removeItem(KEY)}catch(e){}
   ls('st-gc',null);ls('skipgc',null);// ask about counting again after setup
   $('backup').open=false;$('impMsg').textContent='';render();$('suT').focus();
-  toast('All data deleted',()=>{S=old;save();ls('st-gc',og);ls('skipgc',os);render()});
+  toast(tr('allDel'),()=>{S=old;save();ls('st-gc',og);ls('skipgc',os);render()});
 });
 if(location.hash==='#test'){// unit tests for walkKcal: open the page with #test and read the console
   const M={sex:'male',age_years:31,height_cm:187,weight_kg:130.5},ok=(a,b,t=.05)=>Math.abs(a-b)<=t;let n=0,p=0;
@@ -561,6 +799,19 @@ if(location.hash==='#test'){// unit tests for walkKcal: open the page with #test
   t('pace out of range',{...M,steps:4650,walking_minutes:20},{paceOut:1});
   n+=3;p+=[{...M,steps:-1},{...M,steps:10,weight_kg:0},{...M,steps:10,height_cm:0}].filter(i=>walkKcal(i)===null).length;
   console.log('[calories test] '+p+'/'+n+' passed'+(p===n?'':' (see errors above)'))}
+// language: static text from the dictionary, then everything JS builds
+const applyLang=()=>{LOC=LG==='en'?'en-GB':LG;document.documentElement.lang=LG;document.title=tr('title');
+  for(const e of document.querySelectorAll('[data-i]'))e.innerHTML=tr(e.dataset.i);
+  for(const e of document.querySelectorAll('[data-il]'))e.setAttribute('aria-label',tr(e.dataset.il));
+  for(const e of document.querySelectorAll('[data-ip]'))e.placeholder=tr(e.dataset.ip);
+  $('lang').value=LG;for(const b of $('suLang').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.l===LG));disarm()};
+const setLang=l=>{if(!T[l])return;LG=l;ls('st-lang',l);applyLang();$('calMsg').textContent=$('impMsg').textContent='';
+  if(calEd){const r=readCal();fillCal(dU,r.h>0&&r.h,r.w>0&&r.w,r.sl>0&&r.sl)}setMode(mode);render()};
+$('lang').innerHTML=Object.entries(LANGS).map(([k,v])=>`<option value="${k}" lang="${k}">${v}</option>`).join('');
+$('suLang').innerHTML=$('lang').previousElementSibling.outerHTML+Object.entries(LANGS).map(([k,v])=>`<button data-l="${k}" lang="${k}">${v}</button>`).join('');
+$('lang').addEventListener('change',e=>setLang(e.target.value));
+$('suLang').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)});
+applyLang();
 setInterval(render,60000);
 if(fillMins())save();
 setMode('min');render();if(!S.setup)$('suT').focus();

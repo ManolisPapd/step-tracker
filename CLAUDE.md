@@ -22,6 +22,8 @@ Step Tracker (formerly Indoor Steps): a single-file web app (`index.html`) for l
 - If you change the shape of `S`, keep old saved data loading correctly. The loader merges the saved data over the defaults and only checks that `logs` is an array. Users' only copy of their data is in localStorage, plus the Backup and restore export.
 - `render()` redraws the UI from `S`. Call `save()` and then `render()` after you change `S`.
 - Days are grouped by local date with `dayKey()` (YYYY-MM-DD).
+- **Languages:** English, Greek, Spanish, German, French, in the dictionary `T`. English static text stays in the HTML, marked `data-i` (innerHTML), `data-il` (aria-label) or `data-ip` (placeholder), and is read from it at start; JS-built text goes through `tr(key, ...args)`. Any new or changed user-facing text needs all five languages. Numbers and dates use `LOC` (`fmt`, `toLocale…`), never a hard-coded locale.
+- The language choice is `st-lang` in localStorage, outside `S`; Delete all and restore leave it alone. Without a choice, the browser's language (`navigator.languages`, read locally only) picks one, falling back to English. Pickers: chips on the setup card and a select in the header.
 - The code is compact, so match the existing terse style.
 
 ## GitHub
