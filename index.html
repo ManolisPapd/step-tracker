@@ -23,7 +23,7 @@
    PICTURE: big progress ring for today, with a round Log button under it
    COLOUR and TYPE: white / near-black, signal orange accent; Archivo wide 800 numerals
    LAYOUT: one column, ring first, log sheet slides up, settings and history below */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1012);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e6e6e6,#26282c);--card:light-dark(#f5f5f4,#18191c);--acc:#ff5a1f;--acc2:light-dark(#ffe3d6,#3a1d10)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1012);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e6e6e6,#26282c);--card:light-dark(#f5f5f4,#18191c);--acc:#ff5a1f;--bad:light-dark(#c62828,#ff6b6b);--acc2:light-dark(#ffe3d6,#3a1d10)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
@@ -50,6 +50,7 @@ h2{font-size:20px;font-stretch:112%;font-weight:800;margin:0 0 12px}
 .how summary{color:var(--acc);font-size:15px}.how div{font-size:14px;color:var(--mute)}.how h3{font-size:14px;color:var(--ink);margin:12px 0 4px}.how p,.how ul{margin:0 0 6px}.how ul{list-style:disc;padding-left:18px}
 .how pre{white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;background:var(--bg);border-radius:10px;padding:10px;margin:0 0 6px;color:var(--ink)}
 .cf .seg{margin:0 0 12px}.cf .row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;margin-bottom:10px}.cf .num.sm{width:3.4em}.cf .u{color:var(--mute);font-weight:600;margin:0 6px 0 4px}.cf .save{height:50px;margin-top:6px}
+.cf .seg.bad{box-shadow:0 0 0 2px var(--bad)}.cf .row.bad{color:var(--bad)}.cf .row.bad .num{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}#calMsg{white-space:pre-line}#calMsg.bad{color:var(--bad);font-weight:600}
 #calEdit[hidden],#calDel[hidden],#calAdd[hidden]{display:none}.cf .acts{display:flex;gap:8px;justify-content:center;margin-top:10px}
 #choice .wrap{max-width:420px}#choice h2{outline:0}#choice .ghost{width:100%;height:52px;margin-top:10px}
 .logs{display:flex;justify-content:center;gap:24px;margin:0 auto 26px}
@@ -215,7 +216,7 @@ body.gcing #app{padding-bottom:170px}body.gcing .toast{bottom:auto;top:20px;tran
     </div>
     <div class="cf" id="calForm" hidden>
       <div class="seg" role="group" data-il="units" aria-label="Units"><button id="uMet" aria-pressed="true" data-i="met">Metric</button><button id="uImp" aria-pressed="false" data-i="imp">Imperial</button></div>
-      <div class="seg" role="group" data-il="sexA" aria-label="Sex"><button id="sxF" aria-pressed="false" data-i="fem">Female</button><button id="sxM" aria-pressed="false" data-i="male">Male</button></div>
+      <div class="seg" id="sxG" role="group" aria-describedby="calMsg" data-il="sexA" aria-label="Sex"><button id="sxF" aria-pressed="false" data-i="fem">Female</button><button id="sxM" aria-pressed="false" data-i="male">Male</button></div>
       <div class="row"><span data-i="hgt">Height</span><span><input class="num" id="hA" type="text" inputmode="numeric" autocomplete="off" aria-label="Height in centimetres"><span class="u" id="hAu">cm</span><span id="hBw" hidden><input class="num sm" id="hB" type="text" inputmode="numeric" autocomplete="off" data-il="hInA" aria-label="Height, inches"><span class="u">in</span></span></span></div>
       <div class="row"><span data-i="wgt">Weight</span><span><input class="num" id="wt" type="text" inputmode="decimal" autocomplete="off" aria-label="Weight in kilograms"><span class="u" id="wtU">kg</span></span></div>
       <div class="row"><span data-i="age">Age</span><span><input class="num" id="age" type="text" inputmode="numeric" autocomplete="off" data-il="ageA" aria-label="Age in years"><span class="u" data-i="yrs">yrs</span></span></div>
@@ -582,7 +583,7 @@ const okBody=b=>b&&b.h>=100&&b.h<=250&&b.w>=30&&b.w<=300?{sex:b.sex==='m'?'m':'f
 S.body=okBody(S.body);
 const ftIn=cm=>{let i=Math.round(cm/2.54),f=Math.floor(i/12);return[f,i-f*12]};
 const hTxt=B=>B.u==='imp'?ftIn(B.h).join(' ft ')+' in':Math.round(B.h)+' cm', wTxt=B=>B.u==='imp'?Math.round(B.w*2.20462)+' lb':Math.round(B.w*10)/10+' kg', slTxt=B=>B.u==='imp'?Math.round(B.sl/.0254*10)/10+' in':Math.round(B.sl*1000)/10+' cm';
-let calEd=false,dU='met',dSex='';// draft while the details form is open
+let calEd=false,dU='met',dSex='',calTry=false;// draft while the details form is open; calTry = save was tried, so mark what's missing
 const setRmin=v=>{const pm=perMin();S.rmin=v;S.rate2=Math.min(300*v,Math.max(1,Math.round(pm*v)));save();render()};
 
 const MODES={min:{max:600,s:1,b:5,quick:[5,10,15,20,30,45,60],unit:'minutes',one:'minute'},
@@ -728,16 +729,21 @@ function fillCal(u,h,w,sl){dU=u;const I=u==='imp';$('slU').textContent=I?'in':'c
 function readCal(){const n=id=>parseFloat($(id).value.replace(',','.')),I=dU==='imp';
   return{h:I?(n('hA')*12+(n('hB')||0))*2.54:n('hA'),w:I?n('wt')/2.20462:n('wt'),age:n('age'),sl:n('slIn')*(I?.0254:.01)}}
 const setSex=s=>{dSex=s;$('sxF').setAttribute('aria-pressed',String(s==='f'));$('sxM').setAttribute('aria-pressed',String(s==='m'))};
-const openCal=()=>{const B=S.body;calEd=true;setSex(B?B.sex:'');fillCal(B?B.u:'met',B&&B.h,B&&B.w,B&&B.sl);$('age').value=B&&B.age||'';$('calMsg').textContent='';render();$('cal').scrollIntoView({behavior:'smooth',block:'start'});$('uMet').focus({preventScroll:true})};
+// after a failed save: marks every missing or wrong field red and lists what's needed; runs again on each edit, so marks clear as they're fixed
+const markCal=()=>{const r=readCal(),I=dU==='imp',v=k=>r[k],no=(x,a,b)=>!(x>=a&&x<=b),
+    bad=!calTry?[]:[['sxG',!dSex,'mSex'],['hA',no(r.h,100,250),'mH'],['wt',no(r.w,30,300),'mW'],['age',no(r.age,13,110),'mAge'],['slIn',$('slIn').value.trim()&&no(r.sl,.3,1.3),'mSl']].filter(x=>x[1]);
+  for(const id of['sxG','hA','wt','age','slIn']){const on=bad.some(x=>x[0]===id),e=$(id);(id==='sxG'?e:e.closest('.row')).classList.toggle('bad',on);
+    if(id!=='sxG')for(const i of id==='hA'?[e,$('hB')]:[e])on?i.setAttribute('aria-invalid','true'):i.removeAttribute('aria-invalid')}
+  const m=bad.map(x=>tr(x[2],I)).join('\n');if($('calMsg').textContent!==m)$('calMsg').textContent=m;$('calMsg').classList.toggle('bad',!!m);return bad};
+const openCal=()=>{const B=S.body;calEd=true;calTry=false;setSex(B?B.sex:'');fillCal(B?B.u:'met',B&&B.h,B&&B.w,B&&B.sl);$('age').value=B&&B.age||'';markCal();render();$('cal').scrollIntoView({behavior:'smooth',block:'start'});$('uMet').focus({preventScroll:true})};
 $('calAdd').addEventListener('click',openCal);$('calEdit').addEventListener('click',openCal);
 $('ncGo').addEventListener('click',openCal);
 $('calCancel').addEventListener('click',()=>{calEd=false;render();$(S.body?'calEdit':'calAdd').focus()});
-for(const[id,u]of[['uMet','met'],['uImp','imp']])$(id).addEventListener('click',()=>{if(dU===u)return;const r=readCal();fillCal(u,r.h>0&&r.h,r.w>0&&r.w,r.sl>0&&r.sl)});
-$('sxF').addEventListener('click',()=>setSex('f'));$('sxM').addEventListener('click',()=>setSex('m'));
-for(const id of['hA','hB','wt','age','slIn'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('calSave').click()});
-$('calSave').addEventListener('click',()=>{const r=readCal(),b=okBody({sex:dSex,...r,u:dU}),I=dU==='imp';
-  $('calMsg').textContent=!dSex?tr('mSex'):!(r.h>=100&&r.h<=250)?tr('mH',I):!b?tr('mW',I):!b.age?tr('mAge'):$('slIn').value.trim()&&!b.sl?tr('mSl',I):'';
-  if(!b||!dSex||$('calMsg').textContent)return;const had=!!S.body;S.body=b;calEd=false;save();render();$('calEdit').focus();toast(tr(had?'detUp':'calOn'))});
+for(const[id,u]of[['uMet','met'],['uImp','imp']])$(id).addEventListener('click',()=>{if(dU===u)return;const r=readCal();fillCal(u,r.h>0&&r.h,r.w>0&&r.w,r.sl>0&&r.sl);markCal()});
+for(const[id,x]of[['sxF','f'],['sxM','m']])$(id).addEventListener('click',()=>{setSex(x);markCal()});
+for(const id of['hA','hB','wt','age','slIn']){$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('calSave').click()});$(id).addEventListener('input',markCal)}
+$('calSave').addEventListener('click',()=>{calTry=true;const bad=markCal();if(bad.length){const id=bad[0][0];$(id==='sxG'?'sxF':id).focus();return}
+  const b=okBody({sex:dSex,...readCal(),u:dU});if(!b)return;const had=!!S.body;S.body=b;calEd=false;save();render();$('calEdit').focus();toast(tr(had?'detUp':'calOn'))});
 $('calDel').addEventListener('click',()=>{const old=S.body;S.body=null;calEd=false;save();render();$('calAdd').focus();toast(tr('detRm'),()=>{S.body=old;save();render()})});
 $('undo').addEventListener('click',()=>{if(last){last();last=null}$('toast').classList.remove('show')});
 $('toBackup').addEventListener('click',e=>{e.preventDefault();$('backup').open=true;$('backup').scrollIntoView({behavior:'smooth',block:'start'});$('backup').querySelector('summary').focus({preventScroll:true})});
@@ -816,7 +822,7 @@ const applyLang=()=>{LOC=LG==='en'?'en-GB':LG;document.documentElement.lang=LG;d
   for(const e of document.querySelectorAll('[data-ip]'))e.placeholder=tr(e.dataset.ip);
   $('lang').value=LG;for(const b of $('suLang').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.l===LG));disarm()};
 const setLang=l=>{if(!T[l])return;LG=l;ls('st-lang',l);applyLang();$('calMsg').textContent=$('impMsg').textContent='';
-  if(calEd){const r=readCal();fillCal(dU,r.h>0&&r.h,r.w>0&&r.w,r.sl>0&&r.sl)}setMode(mode);render()};
+  if(calEd){const r=readCal();fillCal(dU,r.h>0&&r.h,r.w>0&&r.w,r.sl>0&&r.sl);markCal()}setMode(mode);render()};
 $('lang').innerHTML=Object.entries(LANGS).map(([k,v])=>`<option value="${k}" lang="${k}">${v}</option>`).join('');
 $('suLang').innerHTML=$('lang').previousElementSibling.outerHTML+Object.entries(LANGS).map(([k,v])=>`<button data-l="${k}" lang="${k}">${v}</button>`).join('');
 $('lang').addEventListener('change',e=>setLang(e.target.value));
