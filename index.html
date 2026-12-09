@@ -23,7 +23,7 @@
    PICTURE: big progress ring for today, with a round Log button under it
    COLOUR and TYPE: white / near-black, signal orange accent; Archivo wide 800 numerals
    LAYOUT: one column, ring first, log sheet slides up, settings and history below */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1012);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e6e6e6,#26282c);--card:light-dark(#f5f5f4,#18191c);--acc:#ff5a1f;--acc2:light-dark(#ffe3d6,#3a1d10)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1012);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e6e6e6,#26282c);--card:light-dark(#f5f5f4,#18191c);--acc:#ff5a1f;--bad:light-dark(#c62828,#ff6b6b);--acc2:light-dark(#ffe3d6,#3a1d10)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
@@ -50,6 +50,7 @@ h2{font-size:20px;font-stretch:112%;font-weight:800;margin:0 0 12px}
 .how summary{color:var(--acc);font-size:15px}.how div{font-size:14px;color:var(--mute)}.how h3{font-size:14px;color:var(--ink);margin:12px 0 4px}.how p,.how ul{margin:0 0 6px}.how ul{list-style:disc;padding-left:18px}
 .how pre{white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;background:var(--bg);border-radius:10px;padding:10px;margin:0 0 6px;color:var(--ink)}
 .cf .seg{margin:0 0 12px}.cf .row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;margin-bottom:10px}.cf .num.sm{width:3.4em}.cf .u{color:var(--mute);font-weight:600;margin:0 6px 0 4px}.cf .save{height:50px;margin-top:6px}
+.cf .seg.bad{box-shadow:0 0 0 2px var(--bad)}.cf .row.bad{color:var(--bad)}.cf .row.bad .num{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}#calMsg{white-space:pre-line}#calMsg.bad{color:var(--bad);font-weight:600}
 #calEdit[hidden],#calDel[hidden],#calAdd[hidden]{display:none}.cf .acts{display:flex;gap:8px;justify-content:center;margin-top:10px}
 #choice .wrap{max-width:420px}#choice h2{outline:0}#choice .ghost{width:100%;height:52px;margin-top:10px}
 .logs{display:flex;justify-content:center;gap:24px;margin:0 auto 26px}
@@ -208,14 +209,14 @@ body.gcing #app{padding-bottom:170px}body.gcing .toast{bottom:auto;top:20px;tran
     <button class="save" id="calAdd" data-i="addDet">Add your details</button>
     <div id="calRes" hidden>
       <p class="kbig"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.6 3.2 2.3 5 4 6.9 1.6 1.8 3 3.6 3 6.4A7 7 0 0 1 5 15.3c0-2.6 1.2-4.4 2.6-5.7.2 1.9 1 3.2 2.4 3.9C9.6 9.6 10.4 5.4 12 2Z"/></svg><b id="cNet">0</b> kcal</p>
-      <p class="klbl" id="kLbl">Extra calories burned by walking today</p>
+      <p class="klbl" id="kLbl">Extra calories from walking, after compensation today</p>
       <p class="hint" id="cGross"></p>
       <p class="hint pn" id="cPace" data-i="paceOut" hidden>Pace outside validated range; estimate less reliable.</p>
       <details class="how"><summary data-i="howQ">How is this calculated?</summary><div id="cHow"></div></details>
     </div>
     <div class="cf" id="calForm" hidden>
       <div class="seg" role="group" data-il="units" aria-label="Units"><button id="uMet" aria-pressed="true" data-i="met">Metric</button><button id="uImp" aria-pressed="false" data-i="imp">Imperial</button></div>
-      <div class="seg" role="group" data-il="sexA" aria-label="Sex"><button id="sxF" aria-pressed="false" data-i="fem">Female</button><button id="sxM" aria-pressed="false" data-i="male">Male</button></div>
+      <div class="seg" id="sxG" role="group" aria-describedby="calMsg" data-il="sexA" aria-label="Sex"><button id="sxF" aria-pressed="false" data-i="fem">Female</button><button id="sxM" aria-pressed="false" data-i="male">Male</button></div>
       <div class="row"><span data-i="hgt">Height</span><span><input class="num" id="hA" type="text" inputmode="numeric" autocomplete="off" aria-label="Height in centimetres"><span class="u" id="hAu">cm</span><span id="hBw" hidden><input class="num sm" id="hB" type="text" inputmode="numeric" autocomplete="off" data-il="hInA" aria-label="Height, inches"><span class="u">in</span></span></span></div>
       <div class="row"><span data-i="wgt">Weight</span><span><input class="num" id="wt" type="text" inputmode="decimal" autocomplete="off" aria-label="Weight in kilograms"><span class="u" id="wtU">kg</span></span></div>
       <div class="row"><span data-i="age">Age</span><span><input class="num" id="age" type="text" inputmode="numeric" autocomplete="off" data-il="ageA" aria-label="Age in years"><span class="u" data-i="yrs">yrs</span></span></div>
@@ -224,7 +225,7 @@ body.gcing #app{padding-bottom:170px}body.gcing .toast{bottom:auto;top:20px;tran
       <p class="hint" id="calMsg" aria-live="polite"></p>
       <button class="save" id="calSave" data-i="showCal">Show my calories</button>
       <div class="acts"><button class="ghost" id="calCancel" data-i="cancel">Cancel</button><button class="ghost del" id="calDel" data-i="rmDet">Remove my details</button></div>
-      <p class="hint" style="margin:12px 0 0" data-i="acsm">A conservative estimate from the ACSM walking equation, on flat ground. Saved only on this device, like your walks.</p>
+      <p class="hint" style="margin:12px 0 0" data-i="acsm">A cautious estimate from the ACSM walking equation, on flat ground, lowered for energy compensation. Saved only on this device, like your walks.</p>
     </div>
   </section>
 
@@ -316,11 +317,11 @@ const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?local
 // Without a choice the browser's language is used (navigator.languages, read locally, never sent anywhere).
 const GC='<a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>',NB=' ';
 const P=rows=>{const w=Math.max(...rows.map(r=>r[0].length));return'<pre>'+rows.map(([a,b])=>a.padEnd(w)+' = '+b).join('\n')+'</pre>'};// formula block, aligned on =
-const SRC=(a,b,c)=>`<ul><li>ACSM's Guidelines for Exercise Testing and Prescription, ${a}</li><li>Mifflin MD, St Jeor ST et al. (1990), Am J Clin Nutr: ${b}</li><li>Byrne NM et al. (2005), Med Sci Sports Exerc: ${c}</li></ul>`;
+const SRC=(a,b,c,d,e)=>`<ul><li>ACSM's Guidelines for Exercise Testing and Prescription, ${a}</li><li>Mifflin MD, St Jeor ST et al. (1990), Am J Clin Nutr: ${b}</li><li>Byrne NM et al. (2005), Med Sci Sports Exerc: ${c}</li><li>Careau V et al. (2021), Curr Biol: ${d}</li><li>Howard et al. (2025), PNAS: ${e}</li></ul>`;
 const LANGS={en:'English',el:'Ελληνικά',es:'Español',de:'Deutsch',fr:'Français'};
 const T={
 en:{today:'today',yday:'yesterday',prog:(o,n)=>o?'Progress for '+n:"Today's progress",walks:(o,n)=>o<-1?'Walks on '+n:n[0].toUpperCase()+n.slice(1)+"'s walks",
-  kLbl:(o,n)=>'Extra calories burned by walking '+(o<-1?'on ':'')+n,forD:(o,n)=>' for '+n,logA:'Log a walk',of:x=>'of '+x+' steps',
+  kLbl:(o,n)=>'Extra calories from walking, after compensation '+(o<-1?'on ':'')+n,forD:(o,n)=>' for '+n,logA:'Log a walk',of:x=>'of '+x+' steps',
   gross:x=>'Total during walk (includes resting burn): <b>'+x+'</b> kcal',grossNo:'Add your age to see the total during your walks, resting burn included.',
   years:a=>a+' years',stepW:x=>'step '+x,calNo:'Add your details to see roughly how many calories your walks burn.',
   empty0:'No walks yet today. Tap Log time or Log steps when you finish one.',emptyP:'No walks on this day. Tap Log time or Log steps to add one you forgot.',
@@ -338,13 +339,13 @@ en:{today:'today',yday:'yesterday',prog:(o,n)=>o?'Progress for '+n:"Today's prog
   copied:'Copied. Paste it into a note to keep it safe.',copyBlk:'Copy was blocked, so your data is in the box above. Select it and copy by hand.',
   restored:n=>'Restored '+n+' walk'+(n===1?'.':'s.'),badBk:"That doesn't look like a backup from this page.",
   wipeAll:'Delete all data',wipeAllA:'Tap again to delete everything',wipeTop:'Delete all',wipeTopA:'Tap again to delete',allDel:'All data deleted',
-  how:c=>`<h3>Formulas</h3>${P([['step length (m)',c.sl?'your measured step length':c.k+' × height (cm) / 100'],['distance (m)','steps × step length'],['minutes','logged minutes, or distance / 75 if not given'],['net kcal','0.0005 × weight (kg) × distance (m)'],['BMR (kcal/day)','10 × weight + 6.25 × height − 5 × age '+c.sx],['resting kcal','BMR / 1440 × minutes'],['gross kcal','net + resting']])}
+  how:c=>`<h3>Formulas</h3>${P([['step length (m)',c.sl?'your measured step length':c.k+' × height (cm) / 100'],['distance (m)','steps × step length'],['minutes','logged minutes, or distance / 75 if not given'],['net kcal','0.0005 × weight (kg) × distance (m)'],['BMR (kcal/day)','10 × weight + 6.25 × height − 5 × age '+c.sx],['resting kcal','BMR / 1440 × minutes'],['gross kcal','net + resting'],['BMI','weight (kg) / (height (cm) / 100)²'],['keep','0.72 − 0.018 × (BMI − 25), with BMI held between 25 and 35'],['extra kcal','net × keep']])}
 <h3>Values for ${c.vn}</h3><ul><li>Steps: ${c.steps}</li><li>Step length: ${c.slv} m (${c.sl?'measured by you':'estimated from your height'})</li><li>Distance: ${c.d} m</li><li>Weight: ${c.w} kg (your latest)</li><li>Height: ${c.h} cm</li>
 <li>Minutes: ${c.mn}${c.est?' ('+c.giv+' logged, '+c.eg+' estimated at 4.5 km/h)':''}</li><li>BMR: ${c.age?c.bmr+' kcal/day, age '+c.age:'add your age'}</li>
-<li>Net: ${c.net} kcal${c.age?' · resting: '+c.rest+' kcal · gross: '+c.gross+' kcal':''}</li></ul>
-<h3>Assumptions</h3><ul><li>Flat ground, no incline.</li><li>Steps entered by hand get minutes from your pace, including ones logged before you set it. Without a pace, 4.5 km/h (75 m/min) is used.</li><li>Step length estimated from height unless you measured it.</li><li>Rounded down, never up. No bonuses or multipliers.</li><li>The resting 3.5 ml/kg/min of the full ACSM equation is left out, as it overestimates resting burn. Only the net number should be added to a daily burn that already includes BMR.</li><li>The walking equation is validated for 50–100 m/min (3–6 km/h).</li></ul>
+<li>Net, before compensation: ${c.net} kcal${c.age?' · resting: '+c.rest+' kcal · gross: '+c.gross+' kcal':''}</li><li>BMI: ${c.bmi} · keep: ${c.keep}</li><li><b>Extra: ${c.extra} kcal</b></li></ul>
+<h3>Assumptions</h3><ul><li>Flat ground, no incline.</li><li>Steps entered by hand get minutes from your pace, including ones logged before you set it. Without a pace, 4.5 km/h (75 m/min) is used.</li><li>Step length estimated from height unless you measured it.</li><li>Rounded down, never up.</li><li>Energy compensation: when people are more active, the body seems to save some energy elsewhere over the day, more so at a higher BMI. So only part of the net calories is counted (keep). The walk itself still costs the full amount. Based on Careau et al. (2021); the BMI limits of 25 and 35 are our own choice. It is a cautious estimate that varies by person, and not all studies agree.</li><li>The resting 3.5 ml/kg/min of the full ACSM equation is left out, as it overestimates resting burn. Only the extra number should be added to a daily burn that already includes BMR.</li><li>The walking equation is validated for 50–100 m/min (3–6 km/h).</li></ul>
 <p><b>Tip:</b> Measure your step length: walk 10 normal steps, measure the distance with a tape, divide by 10, and enter it in settings. This is the biggest accuracy improvement.</p>
-<h3>Sources</h3>${SRC('metabolic equation for walking','BMR equation','why the 3.5 ml/kg/min resting value is not used')}`},
+<h3>Sources</h3>${SRC('metabolic equation for walking','BMR equation','why the 3.5 ml/kg/min resting value is not used','energy compensation','a study that found no compensation')}`},
 
 el:{title:'Μετρητής βημάτων: λεπτά περπατήματος σε βήματα, δωρεάν',h1:'Μετρητής βημάτων',tag:'Μέτρησε τα βήματά σου για λίγα λεπτά, μία φορά. Μετά γράφεις λεπτά περπατήματος και παίρνεις βήματα, με τον δικό σου ρυθμό.',
   note:'Αποθηκεύεται μόνο<br>σε αυτή τη συσκευή.<br><b>Οι καταγραφές σου<br>δεν φεύγουν ποτέ.</b>',bk:'Αντίγραφο',prevD:'Προηγούμενη μέρα',nextD:'Επόμενη μέρα',toToday:'Πίσω στο σήμερα',
@@ -355,7 +356,7 @@ el:{title:'Μετρητής βημάτων: λεπτά περπατήματος 
   calH:'Θερμίδες',edit:'Αλλαγή',paceOut:'Ρυθμός εκτός του επικυρωμένου εύρους· η εκτίμηση είναι λιγότερο αξιόπιστη.',howQ:'Πώς υπολογίζεται;',
   units:'Μονάδες',met:'Μετρικό',imp:'Αγγλοσαξονικό',sexA:'Φύλο',fem:'Γυναίκα',male:'Άνδρας',hgt:'Ύψος',wgt:'Βάρος',age:'Ηλικία',sl:'Μήκος βήματος',opt:'προαιρετικό',yrs:'ετών',ageA:'Ηλικία σε έτη',hInA:'Ύψος, ίντσες',
   measure:'Μέτρησέ το: κάνε 10 κανονικά βήματα, μέτρησε την απόσταση με μια μεζούρα και διαίρεσε με το 10. Άφησέ το κενό για να υπολογιστεί από το ύψος σου.',
-  showCal:'Δείξε τις θερμίδες μου',cancel:'Άκυρο',rmDet:'Αφαίρεση στοιχείων',acsm:'Συντηρητική εκτίμηση με την εξίσωση βαδίσματος του ACSM, σε επίπεδο έδαφος. Αποθηκεύεται μόνο σε αυτή τη συσκευή, όπως και οι καταγραφές σου.',
+  showCal:'Δείξε τις θερμίδες μου',cancel:'Άκυρο',rmDet:'Αφαίρεση στοιχείων',acsm:'Συντηρητική εκτίμηση με την εξίσωση βαδίσματος του ACSM, σε επίπεδο έδαφος, μειωμένη λόγω ενεργειακής αντιστάθμισης. Αποθηκεύεται μόνο σε αυτή τη συσκευή, όπως και οι καταγραφές σου.',
   bkH:'Αντίγραφο ασφαλείας και επαναφορά',
   warn:'<b>Το ημερολόγιό σου υπάρχει μόνο σε αυτό το πρόγραμμα περιήγησης.</b> Δεν υπάρχει λογαριασμός και <b>οι καταγραφές σου δεν αποθηκεύονται ποτέ online ούτε στέλνονται πουθενά</b>, άρα <b>δεν υπάρχει άλλο αντίγραφο</b>. <b>Αν καθαρίσεις τα δεδομένα περιήγησης</b> (cookies, δεδομένα ιστοτόπων), χάνεται, και το Safari μπορεί επίσης να το σβήσει αν δεν ανοίξεις τη σελίδα για περίπου μία εβδομάδα.',
   bkHint:'<b>Αντέγραφε τα δεδομένα σου κάθε τόσο</b> και κράτα τα κάπου ασφαλή, π.χ. σε μια σημείωση ή σε ένα email στον εαυτό σου. Επικόλλησέ τα εδώ για να τα επαναφέρεις.',
@@ -371,7 +372,7 @@ el:{title:'Μετρητής βημάτων: λεπτά περπατήματος 
   privA:'Απόρρητο',gcT:'<b>Οι καταγραφές σου δεν φεύγουν ποτέ από αυτή τη συσκευή.</b><br>Μετράμε τις επισκέψεις ανώνυμα με το GoatCounter: σελίδα, ιστότοπος από τον οποίο ήρθες, πρόγραμμα περιήγησης, συσκευή, μέγεθος οθόνης και χώρα. Χωρίς cookies, χωρίς διευθύνσεις IP, τίποτα προσωπικό.',
   gcNo:'Μη με μετράς',gcOk:'Εντάξει',logBy:'Καταγραφή με',mMin:'Λεπτά',mSt:'Βήματα',saveW:'Αποθήκευση',undo:'Αναίρεση',langA:'Γλώσσα',
   today:'σήμερα',yday:'χθες',prog:(o,n)=>o?'Πρόοδος για '+n:'Σημερινή πρόοδος',walks:(o,n)=>'Περπάτημα '+(o<-1?'στις ':'')+n,
-  kLbl:(o,n)=>'Επιπλέον θερμίδες από περπάτημα '+(o<-1?'στις ':'')+n,forD:(o,n)=>' για '+(o<-1?'την ':'')+n,logA:'Καταγραφή περπατήματος',of:x=>'από '+x+' βήματα',
+  kLbl:(o,n)=>'Επιπλέον θερμίδες από το περπάτημα, μετά την αντιστάθμιση '+(o<-1?'στις ':'')+n,forD:(o,n)=>' για '+(o<-1?'την ':'')+n,logA:'Καταγραφή περπατήματος',of:x=>'από '+x+' βήματα',
   gross:x=>'Σύνολο στο περπάτημα (μαζί με την κατανάλωση ηρεμίας): <b>'+x+'</b> kcal',grossNo:'Πρόσθεσε την ηλικία σου για να δεις το σύνολο στο περπάτημα, μαζί με την κατανάλωση ηρεμίας.',
   years:a=>a+' ετών',stepW:x=>'βήμα '+x,calNo:'Πρόσθεσε τα στοιχεία σου για να δεις περίπου πόσες θερμίδες καις περπατώντας.',
   empty0:'Καμία καταγραφή ακόμη σήμερα. Πάτα «Πρόσθεσε λεπτά» ή «Πρόσθεσε βήματα» όταν τελειώσεις.',emptyP:'Καμία καταγραφή αυτή τη μέρα. Πάτα «Πρόσθεσε λεπτά» ή «Πρόσθεσε βήματα» για να προσθέσεις κάτι που ξέχασες.',
@@ -389,13 +390,13 @@ el:{title:'Μετρητής βημάτων: λεπτά περπατήματος 
   copied:'Αντιγράφηκε. Επικόλλησέ το σε μια σημείωση για να είναι ασφαλές.',copyBlk:'Η αντιγραφή μπλοκαρίστηκε, οπότε τα δεδομένα σου είναι στο πλαίσιο παραπάνω. Επίλεξέ τα και αντέγραψέ τα με το χέρι.',
   restored:n=>n===1?'Επαναφέρθηκε 1 καταγραφή.':'Επαναφέρθηκαν '+n+' καταγραφές.',badBk:'Αυτό δεν μοιάζει με αντίγραφο από αυτή τη σελίδα.',
   wipeAll:'Διαγραφή όλων των δεδομένων',wipeAllA:'Πάτα ξανά για να σβηστούν όλα',wipeTop:'Διαγραφή όλων',wipeTopA:'Πάτα ξανά για διαγραφή',allDel:'Όλα τα δεδομένα διαγράφηκαν',
-  how:c=>`<h3>Τύποι</h3>${P([['μήκος βήματος (m)',c.sl?'το μήκος βήματος που μέτρησες':c.k+' × ύψος (cm) / 100'],['απόσταση (m)','βήματα × μήκος βήματος'],['λεπτά','καταγεγραμμένα λεπτά, αλλιώς απόσταση / 75'],['καθαρές kcal','0,0005 × βάρος (kg) × απόσταση (m)'],['BMR (kcal/ημέρα)','10 × βάρος + 6,25 × ύψος − 5 × ηλικία '+c.sx],['kcal ηρεμίας','BMR / 1440 × λεπτά'],['συνολικές kcal','καθαρές + ηρεμίας']])}
+  how:c=>`<h3>Τύποι</h3>${P([['μήκος βήματος (m)',c.sl?'το μήκος βήματος που μέτρησες':c.k+' × ύψος (cm) / 100'],['απόσταση (m)','βήματα × μήκος βήματος'],['λεπτά','καταγεγραμμένα λεπτά, αλλιώς απόσταση / 75'],['καθαρές kcal','0,0005 × βάρος (kg) × απόσταση (m)'],['BMR (kcal/ημέρα)','10 × βάρος + 6,25 × ύψος − 5 × ηλικία '+c.sx],['kcal ηρεμίας','BMR / 1440 × λεπτά'],['συνολικές kcal','καθαρές + ηρεμίας'],['ΔΜΣ','βάρος (kg) / (ύψος (cm) / 100)²'],['ποσοστό','0,72 − 0,018 × (ΔΜΣ − 25), με ΔΜΣ από 25 έως 35'],['επιπλέον kcal','καθαρές × ποσοστό']])}
 <h3>Τιμές για ${c.vn}</h3><ul><li>Βήματα: ${c.steps}</li><li>Μήκος βήματος: ${c.slv} m (${c.sl?'το μέτρησες εσύ':'εκτίμηση από το ύψος σου'})</li><li>Απόσταση: ${c.d} m</li><li>Βάρος: ${c.w} kg (η πιο πρόσφατη τιμή)</li><li>Ύψος: ${c.h} cm</li>
 <li>Λεπτά: ${c.mn}${c.est?' ('+c.giv+' καταγεγραμμένα, '+c.eg+' εκτίμηση με 4,5 km/h)':''}</li><li>BMR: ${c.age?c.bmr+' kcal/ημέρα, ηλικία '+c.age:'πρόσθεσε την ηλικία σου'}</li>
-<li>Καθαρές: ${c.net} kcal${c.age?' · ηρεμίας: '+c.rest+' kcal · συνολικές: '+c.gross+' kcal':''}</li></ul>
-<h3>Παραδοχές</h3><ul><li>Επίπεδο έδαφος, χωρίς κλίση.</li><li>Τα βήματα που γράφεις με το χέρι παίρνουν λεπτά από τον ρυθμό σου, ακόμη και όσα γράφτηκαν πριν τον ορίσεις. Χωρίς ρυθμό χρησιμοποιείται 4,5 km/h (75 m/min).</li><li>Το μήκος βήματος υπολογίζεται από το ύψος, εκτός αν το μέτρησες.</li><li>Στρογγυλοποίηση προς τα κάτω, ποτέ προς τα πάνω. Χωρίς μπόνους ή πολλαπλασιαστές.</li><li>Το 3,5 ml/kg/min ηρεμίας της πλήρους εξίσωσης ACSM παραλείπεται, γιατί υπερεκτιμά την κατανάλωση σε ηρεμία. Μόνο ο καθαρός αριθμός πρέπει να προστίθεται σε ημερήσια κατανάλωση που ήδη περιλαμβάνει τον BMR.</li><li>Η εξίσωση βαδίσματος έχει επικυρωθεί για 50–100 m/min (3–6 km/h).</li></ul>
+<li>Καθαρές, πριν την αντιστάθμιση: ${c.net} kcal${c.age?' · ηρεμίας: '+c.rest+' kcal · συνολικές: '+c.gross+' kcal':''}</li><li>ΔΜΣ (δείκτης μάζας σώματος): ${c.bmi} · ποσοστό που μετράει: ${c.keep}</li><li><b>Επιπλέον: ${c.extra} kcal</b></li></ul>
+<h3>Παραδοχές</h3><ul><li>Επίπεδο έδαφος, χωρίς κλίση.</li><li>Τα βήματα που γράφεις με το χέρι παίρνουν λεπτά από τον ρυθμό σου, ακόμη και όσα γράφτηκαν πριν τον ορίσεις. Χωρίς ρυθμό χρησιμοποιείται 4,5 km/h (75 m/min).</li><li>Το μήκος βήματος υπολογίζεται από το ύψος, εκτός αν το μέτρησες.</li><li>Στρογγυλοποίηση προς τα κάτω, ποτέ προς τα πάνω.</li><li>Ενεργειακή αντιστάθμιση: όταν κινούμαστε περισσότερο, το σώμα φαίνεται να εξοικονομεί λίγη ενέργεια αλλού μέσα στη μέρα, και περισσότερη όταν ο ΔΜΣ είναι υψηλότερος. Γι’ αυτό μετράει μόνο ένα ποσοστό από τις καθαρές θερμίδες. Το ίδιο το περπάτημα εξακολουθεί να κοστίζει ολόκληρο το ποσό. Βασίζεται στους Careau et al. (2021)· τα όρια ΔΜΣ 25 και 35 είναι δική μας επιλογή. Είναι μια συντηρητική εκτίμηση που διαφέρει από άτομο σε άτομο, και δεν συμφωνούν όλες οι μελέτες.</li><li>Το 3,5 ml/kg/min ηρεμίας της πλήρους εξίσωσης ACSM παραλείπεται, γιατί υπερεκτιμά την κατανάλωση σε ηρεμία. Μόνο ο αριθμός των επιπλέον θερμίδων πρέπει να προστίθεται σε ημερήσια κατανάλωση που ήδη περιλαμβάνει τον BMR.</li><li>Η εξίσωση βαδίσματος έχει επικυρωθεί για 50–100 m/min (3–6 km/h).</li></ul>
 <p><b>Συμβουλή:</b> Μέτρησε το μήκος του βήματός σου: κάνε 10 κανονικά βήματα, μέτρησε την απόσταση με μια μεζούρα, διαίρεσε με το 10 και γράψ’ το στα στοιχεία σου. Αυτό βελτιώνει την ακρίβεια περισσότερο από οτιδήποτε άλλο.</p>
-<h3>Πηγές</h3>${SRC('μεταβολική εξίσωση βαδίσματος','εξίσωση BMR','γιατί δεν χρησιμοποιείται η τιμή ηρεμίας 3,5 ml/kg/min')}`},
+<h3>Πηγές</h3>${SRC('μεταβολική εξίσωση βαδίσματος','εξίσωση BMR','γιατί δεν χρησιμοποιείται η τιμή ηρεμίας 3,5 ml/kg/min','ενεργειακή αντιστάθμιση','μελέτη που δεν βρήκε αντιστάθμιση')}`},
 
 es:{title:'Contador de pasos: convierte minutos caminando en pasos, gratis',h1:'Contador de pasos',tag:'Cuenta tus pasos durante unos minutos, una sola vez. Luego registra minutos caminando y obtén tus pasos, a tu propio ritmo.',
   note:'Se guarda solo en<br>este dispositivo.<br><b>Tus caminatas nunca<br>salen de aquí.</b>',bk:'Copia de seguridad',prevD:'Día anterior',nextD:'Día siguiente',toToday:'Volver a hoy',
@@ -406,7 +407,7 @@ es:{title:'Contador de pasos: convierte minutos caminando en pasos, gratis',h1:'
   calH:'Calorías',edit:'Editar',paceOut:'Ritmo fuera del rango validado; estimación menos fiable.',howQ:'¿Cómo se calcula?',
   units:'Unidades',met:'Métrico',imp:'Imperial',sexA:'Sexo',fem:'Mujer',male:'Hombre',hgt:'Altura',wgt:'Peso',age:'Edad',sl:'Longitud de paso',opt:'opcional',yrs:'años',ageA:'Edad en años',hInA:'Altura, pulgadas',
   measure:'Mídela: da 10 pasos normales, mide la distancia con una cinta métrica y divide entre 10. Déjala vacía para estimarla a partir de tu altura.',
-  showCal:'Ver mis calorías',cancel:'Cancelar',rmDet:'Eliminar mis datos',acsm:'Una estimación conservadora con la ecuación de marcha del ACSM, en terreno llano. Se guarda solo en este dispositivo, como tus caminatas.',
+  showCal:'Ver mis calorías',cancel:'Cancelar',rmDet:'Eliminar mis datos',acsm:'Una estimación prudente con la ecuación de marcha del ACSM, en terreno llano, reducida por la compensación energética. Se guarda solo en este dispositivo, como tus caminatas.',
   bkH:'Copia de seguridad y restauración',
   warn:'<b>Tu registro solo existe en este navegador.</b> No hay cuenta y <b>tus caminatas nunca se guardan en línea ni se envían a ningún sitio</b>, así que <b>no hay otra copia</b>. <b>Borrar los datos de navegación</b> (cookies, datos de sitios) lo elimina, y Safari también puede hacerlo si no abres esta página durante una semana aproximadamente.',
   bkHint:'<b>Copia tus datos de vez en cuando</b> y guárdalos en un lugar seguro, como una nota o un correo para ti. Pégalos aquí para restaurarlos.',
@@ -422,7 +423,7 @@ es:{title:'Contador de pasos: convierte minutos caminando en pasos, gratis',h1:'
   privA:'Privacidad',gcT:'<b>Tus caminatas nunca salen de este dispositivo.</b><br>Contamos las visitas de forma anónima con GoatCounter: página, sitio de procedencia, navegador, dispositivo, tamaño de pantalla y país. Sin cookies, sin direcciones IP, nada personal.',
   gcNo:'No contarme',gcOk:'Entendido',logBy:'Registrar por',mMin:'Minutos',mSt:'Pasos',saveW:'Guardar caminata',undo:'Deshacer',langA:'Idioma',
   today:'hoy',yday:'ayer',prog:(o,n)=>'Progreso '+(o<-1?'del ':'de ')+n,walks:(o,n)=>'Caminatas '+(o<-1?'del ':'de ')+n,
-  kLbl:(o,n)=>'Calorías extra quemadas caminando '+(o<-1?'el ':'')+n,forD:(o,n)=>' para '+(o<-1?'el ':'')+n,logA:'Registrar una caminata',of:x=>'de '+x+' pasos',
+  kLbl:(o,n)=>'Calorías extra por caminar, tras la compensación '+(o<-1?'el ':'')+n,forD:(o,n)=>' para '+(o<-1?'el ':'')+n,logA:'Registrar una caminata',of:x=>'de '+x+' pasos',
   gross:x=>'Total durante la caminata (incluye el gasto en reposo): <b>'+x+'</b> kcal',grossNo:'Añade tu edad para ver el total durante tus caminatas, con el gasto en reposo incluido.',
   years:a=>a+' años',stepW:x=>'paso '+x,calNo:'Añade tus datos para ver aproximadamente cuántas calorías queman tus caminatas.',
   empty0:'Aún no hay caminatas hoy. Toca Registrar tiempo o Registrar pasos cuando termines una.',emptyP:'No hay caminatas este día. Toca Registrar tiempo o Registrar pasos para añadir una que olvidaste.',
@@ -440,13 +441,13 @@ es:{title:'Contador de pasos: convierte minutos caminando en pasos, gratis',h1:'
   copied:'Copiado. Pégalo en una nota para guardarlo a salvo.',copyBlk:'No se pudo copiar, así que tus datos están en el cuadro de arriba. Selecciónalos y cópialos a mano.',
   restored:n=>n===1?'Restaurada 1 caminata.':'Restauradas '+n+' caminatas.',badBk:'Eso no parece una copia de seguridad de esta página.',
   wipeAll:'Borrar todos los datos',wipeAllA:'Toca de nuevo para borrarlo todo',wipeTop:'Borrar todo',wipeTopA:'Toca de nuevo para borrar',allDel:'Todos los datos borrados',
-  how:c=>`<h3>Fórmulas</h3>${P([['longitud de paso (m)',c.sl?'tu longitud de paso medida':c.k+' × altura (cm) / 100'],['distancia (m)','pasos × longitud de paso'],['minutos','minutos registrados, o distancia / 75 si no los hay'],['kcal netas','0,0005 × peso (kg) × distancia (m)'],['TMB (kcal/día)','10 × peso + 6,25 × altura − 5 × edad '+c.sx],['kcal en reposo','TMB / 1440 × minutos'],['kcal brutas','netas + reposo']])}
+  how:c=>`<h3>Fórmulas</h3>${P([['longitud de paso (m)',c.sl?'tu longitud de paso medida':c.k+' × altura (cm) / 100'],['distancia (m)','pasos × longitud de paso'],['minutos','minutos registrados, o distancia / 75 si no los hay'],['kcal netas','0,0005 × peso (kg) × distancia (m)'],['TMB (kcal/día)','10 × peso + 6,25 × altura − 5 × edad '+c.sx],['kcal en reposo','TMB / 1440 × minutos'],['kcal brutas','netas + reposo'],['IMC','peso (kg) / (altura (cm) / 100)²'],['parte que cuenta','0,72 − 0,018 × (IMC − 25), con el IMC limitado entre 25 y 35'],['kcal extra','netas × parte que cuenta']])}
 <h3>Valores de ${c.vn}</h3><ul><li>Pasos: ${c.steps}</li><li>Longitud de paso: ${c.slv} m (${c.sl?'medida por ti':'estimada a partir de tu altura'})</li><li>Distancia: ${c.d} m</li><li>Peso: ${c.w} kg (el más reciente)</li><li>Altura: ${c.h} cm</li>
 <li>Minutos: ${c.mn}${c.est?' ('+c.giv+' registrados, '+c.eg+' estimados a 4,5 km/h)':''}</li><li>TMB: ${c.age?c.bmr+' kcal/día, edad '+c.age:'añade tu edad'}</li>
-<li>Netas: ${c.net} kcal${c.age?' · reposo: '+c.rest+' kcal · brutas: '+c.gross+' kcal':''}</li></ul>
-<h3>Supuestos</h3><ul><li>Terreno llano, sin pendiente.</li><li>Los pasos introducidos a mano obtienen sus minutos de tu ritmo, incluso los registrados antes de configurarlo. Sin ritmo, se usan 4,5 km/h (75 m/min).</li><li>Longitud de paso estimada a partir de la altura, salvo que la hayas medido.</li><li>Redondeado hacia abajo, nunca hacia arriba. Sin bonificaciones ni multiplicadores.</li><li>Se omite el valor de reposo de 3,5 ml/kg/min de la ecuación completa del ACSM, porque sobrestima el gasto en reposo. Solo la cifra neta debe sumarse a un gasto diario que ya incluya la TMB (tasa metabólica basal).</li><li>La ecuación de marcha está validada para 50–100 m/min (3–6 km/h).</li></ul>
+<li>Netas, antes de la compensación: ${c.net} kcal${c.age?' · reposo: '+c.rest+' kcal · brutas: '+c.gross+' kcal':''}</li><li>IMC: ${c.bmi} · parte que cuenta: ${c.keep}</li><li><b>Extra: ${c.extra} kcal</b></li></ul>
+<h3>Supuestos</h3><ul><li>Terreno llano, sin pendiente.</li><li>Los pasos introducidos a mano obtienen sus minutos de tu ritmo, incluso los registrados antes de configurarlo. Sin ritmo, se usan 4,5 km/h (75 m/min).</li><li>Longitud de paso estimada a partir de la altura, salvo que la hayas medido.</li><li>Redondeado hacia abajo, nunca hacia arriba.</li><li>Compensación energética: cuando nos movemos más, el cuerpo parece ahorrar algo de energía en otras funciones a lo largo del día, y más cuanto mayor es el IMC. Por eso solo se cuenta una parte de las calorías netas. La caminata en sí sigue costando la cantidad completa. Basado en Careau et al. (2021); los límites de IMC de 25 y 35 son una elección nuestra. Es una estimación prudente que varía según la persona, y no todos los estudios coinciden.</li><li>Se omite el valor de reposo de 3,5 ml/kg/min de la ecuación completa del ACSM, porque sobrestima el gasto en reposo. Solo la cifra extra debe sumarse a un gasto diario que ya incluya la TMB (tasa metabólica basal).</li><li>La ecuación de marcha está validada para 50–100 m/min (3–6 km/h).</li></ul>
 <p><b>Consejo:</b> mide tu longitud de paso: da 10 pasos normales, mide la distancia con una cinta métrica, divide entre 10 e introdúcela en tus datos. Es lo que más mejora la precisión.</p>
-<h3>Fuentes</h3>${SRC('ecuación metabólica de la marcha','ecuación de la TMB','por qué no se usa el valor de reposo de 3,5 ml/kg/min')}`},
+<h3>Fuentes</h3>${SRC('ecuación metabólica de la marcha','ecuación de la TMB','por qué no se usa el valor de reposo de 3,5 ml/kg/min','compensación energética','un estudio que no encontró compensación')}`},
 
 de:{title:'Schrittzähler: Gehminuten in Schritte umrechnen, kostenlos',h1:'Schritt&shy;zähler',tag:'Zähl einmal ein paar Minuten lang deine Schritte. Danach trägst du Gehminuten ein und bekommst deine Schritte, in deinem eigenen Tempo.',
   note:'Nur auf diesem<br>Gerät gespeichert.<br><b>Deine Einträge<br>verlassen es nie.</b>',bk:'Sichern',prevD:'Vorheriger Tag',nextD:'Nächster Tag',toToday:'Zurück zu heute',
@@ -457,7 +458,7 @@ de:{title:'Schrittzähler: Gehminuten in Schritte umrechnen, kostenlos',h1:'Schr
   calH:'Kalorien',edit:'Ändern',paceOut:'Tempo außerhalb des validierten Bereichs; Schätzung weniger zuverlässig.',howQ:'Wie wird das berechnet?',
   units:'Einheiten',met:'Metrisch',imp:'Imperial',sexA:'Geschlecht',fem:'Frau',male:'Mann',hgt:'Größe',wgt:'Gewicht',age:'Alter',sl:'Schrittlänge',opt:'optional',yrs:'Jahre',ageA:'Alter in Jahren',hInA:'Größe, Zoll',
   measure:'So misst du sie: Geh 10 normale Schritte, miss die Strecke mit einem Maßband und teil sie durch 10. Lass das Feld leer, dann wird sie aus deiner Größe geschätzt.',
-  showCal:'Meine Kalorien zeigen',cancel:'Abbrechen',rmDet:'Meine Angaben löschen',acsm:'Eine vorsichtige Schätzung nach der ACSM-Gehgleichung, auf ebenem Boden. Nur auf diesem Gerät gespeichert, wie deine Einträge.',
+  showCal:'Meine Kalorien zeigen',cancel:'Abbrechen',rmDet:'Meine Angaben löschen',acsm:'Eine vorsichtige Schätzung nach der ACSM-Gehgleichung, auf ebenem Boden, wegen Energiekompensation verringert. Nur auf diesem Gerät gespeichert, wie deine Einträge.',
   bkH:'Sichern und wiederherstellen',
   warn:'<b>Dein Protokoll gibt es nur in diesem Browser.</b> Es gibt kein Konto und <b>deine Einträge werden nie online gespeichert oder irgendwohin gesendet</b>, also <b>gibt es keine andere Kopie</b>. <b>Wenn du deine Browserdaten löschst</b> (Cookies, Websitedaten), ist es weg, und Safari kann es ebenfalls löschen, wenn du diese Seite etwa eine Woche lang nicht öffnest.',
   bkHint:'<b>Kopier deine Daten ab und zu</b> und bewahr sie sicher auf, zum Beispiel in einer Notiz oder einer E-Mail an dich selbst. Füg sie hier wieder ein, um sie wiederherzustellen.',
@@ -473,7 +474,7 @@ de:{title:'Schrittzähler: Gehminuten in Schritte umrechnen, kostenlos',h1:'Schr
   privA:'Datenschutz',gcT:'<b>Deine Einträge verlassen dieses Gerät nie.</b><br>Wir zählen Besuche anonym mit GoatCounter: Seite, die Website, von der du kommst, Browser, Gerät, Bildschirmgröße und Land. Keine Cookies, keine IP-Adressen, nichts Persönliches.',
   gcNo:'Nicht mitzählen',gcOk:'Verstanden',logBy:'Eintragen nach',mMin:'Minuten',mSt:'Schritte',saveW:'Speichern',undo:'Rückgängig',langA:'Sprache',
   today:'heute',yday:'gestern',prog:(o,n)=>'Fortschritt '+(o<-1?'am ':'')+n,walks:(o,n)=>'Einträge '+(o<-1?'am ':'')+n,
-  kLbl:(o,n)=>'Extra Kalorien durchs Gehen '+(o<-1?'am ':'')+n,forD:(o,n)=>' für '+n,logA:'Gehen eintragen',of:x=>'von '+x+' Schritten',
+  kLbl:(o,n)=>'Extra Kalorien durchs Gehen, nach Kompensation '+(o<-1?'am ':'')+n,forD:(o,n)=>' für '+n,logA:'Gehen eintragen',of:x=>'von '+x+' Schritten',
   gross:x=>'Gesamt beim Gehen (inkl. Ruheumsatz): <b>'+x+'</b> kcal',grossNo:'Trag dein Alter ein, um den Gesamtwert beim Gehen inklusive Ruheumsatz zu sehen.',
   years:a=>a+' Jahre',stepW:x=>'Schritt '+x,calNo:'Trag deine Angaben ein, um ungefähr zu sehen, wie viele Kalorien du beim Gehen verbrennst.',
   empty0:'Heute noch keine Einträge. Tippe auf Zeit eintragen oder Schritte eintragen, wenn du fertig bist.',emptyP:'Keine Einträge an diesem Tag. Tippe auf Zeit eintragen oder Schritte eintragen, um einen vergessenen nachzutragen.',
@@ -491,13 +492,13 @@ de:{title:'Schrittzähler: Gehminuten in Schritte umrechnen, kostenlos',h1:'Schr
   copied:'Kopiert. Füg es in eine Notiz ein, um es sicher aufzubewahren.',copyBlk:'Kopieren wurde blockiert, deshalb stehen deine Daten im Feld oben. Markier sie und kopier sie von Hand.',
   restored:n=>n===1?'1 Eintrag wiederhergestellt.':n+' Einträge wiederhergestellt.',badBk:'Das sieht nicht nach einer Sicherung von dieser Seite aus.',
   wipeAll:'Alle Daten löschen',wipeAllA:'Nochmal tippen, um alles zu löschen',wipeTop:'Alles löschen',wipeTopA:'Nochmal tippen zum Löschen',allDel:'Alle Daten gelöscht',
-  how:c=>`<h3>Formeln</h3>${P([['Schrittlänge (m)',c.sl?'deine gemessene Schrittlänge':c.k+' × Größe (cm) / 100'],['Strecke (m)','Schritte × Schrittlänge'],['Minuten','eingetragene Minuten, sonst Strecke / 75'],['Netto-kcal','0,0005 × Gewicht (kg) × Strecke (m)'],['Grundumsatz (kcal/Tag)','10 × Gewicht + 6,25 × Größe − 5 × Alter '+c.sx],['Ruhe-kcal','Grundumsatz / 1440 × Minuten'],['Brutto-kcal','Netto + Ruhe']])}
+  how:c=>`<h3>Formeln</h3>${P([['Schrittlänge (m)',c.sl?'deine gemessene Schrittlänge':c.k+' × Größe (cm) / 100'],['Strecke (m)','Schritte × Schrittlänge'],['Minuten','eingetragene Minuten, sonst Strecke / 75'],['Netto-kcal','0,0005 × Gewicht (kg) × Strecke (m)'],['Grundumsatz (kcal/Tag)','10 × Gewicht + 6,25 × Größe − 5 × Alter '+c.sx],['Ruhe-kcal','Grundumsatz / 1440 × Minuten'],['Brutto-kcal','Netto + Ruhe'],['BMI','Gewicht (kg) / (Größe (cm) / 100)²'],['Anteil','0,72 − 0,018 × (BMI − 25), BMI auf 25 bis 35 begrenzt'],['Extra-kcal','Netto × Anteil']])}
 <h3>Werte für ${c.vn}</h3><ul><li>Schritte: ${c.steps}</li><li>Schrittlänge: ${c.slv} m (${c.sl?'von dir gemessen':'aus deiner Größe geschätzt'})</li><li>Strecke: ${c.d} m</li><li>Gewicht: ${c.w} kg (dein letzter Wert)</li><li>Größe: ${c.h} cm</li>
 <li>Minuten: ${c.mn}${c.est?' ('+c.giv+' eingetragen, '+c.eg+' geschätzt bei 4,5 km/h)':''}</li><li>Grundumsatz: ${c.age?c.bmr+' kcal/Tag, Alter '+c.age:'trag dein Alter ein'}</li>
-<li>Netto: ${c.net} kcal${c.age?' · Ruhe: '+c.rest+' kcal · Brutto: '+c.gross+' kcal':''}</li></ul>
-<h3>Annahmen</h3><ul><li>Ebener Boden, keine Steigung.</li><li>Von Hand eingetragene Schritte bekommen Minuten aus deinem Tempo, auch solche von vor dem Festlegen. Ohne Tempo werden 4,5 km/h (75 m/min) angenommen.</li><li>Schrittlänge aus der Größe geschätzt, außer du hast sie gemessen.</li><li>Abgerundet, nie aufgerundet. Keine Boni oder Multiplikatoren.</li><li>Der Ruhewert von 3,5 ml/kg/min aus der vollständigen ACSM-Gleichung entfällt, weil er den Ruheumsatz überschätzt. Nur der Nettowert sollte zu einem Tagesverbrauch addiert werden, der den Grundumsatz schon enthält.</li><li>Die Gehgleichung ist für 50–100 m/min (3–6 km/h) validiert.</li></ul>
+<li>Netto, vor Kompensation: ${c.net} kcal${c.age?' · Ruhe: '+c.rest+' kcal · Brutto: '+c.gross+' kcal':''}</li><li>BMI: ${c.bmi} · angerechneter Anteil: ${c.keep}</li><li><b>Extra: ${c.extra} kcal</b></li></ul>
+<h3>Annahmen</h3><ul><li>Ebener Boden, keine Steigung.</li><li>Von Hand eingetragene Schritte bekommen Minuten aus deinem Tempo, auch solche von vor dem Festlegen. Ohne Tempo werden 4,5 km/h (75 m/min) angenommen.</li><li>Schrittlänge aus der Größe geschätzt, außer du hast sie gemessen.</li><li>Abgerundet, nie aufgerundet.</li><li>Energiekompensation: Wer sich mehr bewegt, dessen Körper scheint über den Tag anderswo etwas Energie zu sparen, bei höherem BMI mehr. Deshalb wird nur ein Teil der Netto-Kalorien angerechnet (Anteil). Das Gehen selbst kostet weiterhin den vollen Betrag. Grundlage ist Careau et al. (2021); die BMI-Grenzen 25 und 35 haben wir selbst gewählt. Es ist eine vorsichtige Schätzung, die je nach Person abweicht, und nicht alle Studien stimmen überein.</li><li>Der Ruhewert von 3,5 ml/kg/min aus der vollständigen ACSM-Gleichung entfällt, weil er den Ruheumsatz überschätzt. Nur der Extra-Wert sollte zu einem Tagesverbrauch addiert werden, der den Grundumsatz schon enthält.</li><li>Die Gehgleichung ist für 50–100 m/min (3–6 km/h) validiert.</li></ul>
 <p><b>Tipp:</b> Miss deine Schrittlänge: Geh 10 normale Schritte, miss die Strecke mit einem Maßband, teil sie durch 10 und trag sie bei deinen Angaben ein. Das verbessert die Genauigkeit am meisten.</p>
-<h3>Quellen</h3>${SRC('metabolische Gleichung fürs Gehen','Gleichung für den Grundumsatz','warum der Ruhewert von 3,5 ml/kg/min nicht verwendet wird')}`},
+<h3>Quellen</h3>${SRC('metabolische Gleichung fürs Gehen','Gleichung für den Grundumsatz','warum der Ruhewert von 3,5 ml/kg/min nicht verwendet wird','Energiekompensation','eine Studie, die keine Kompensation fand')}`},
 
 fr:{title:'Compteur de pas'+NB+': vos minutes de marche en pas, gratuit',h1:'Compteur de pas',tag:'Comptez vos pas pendant quelques minutes, une seule fois. Ensuite, notez vos minutes de marche et obtenez vos pas, à votre rythme.',
   note:'Enregistré uniquement<br>sur cet appareil.<br><b>Vos marches ne le<br>quittent jamais.</b>',bk:'Sauvegarder',prevD:'Jour précédent',nextD:'Jour suivant',toToday:'Revenir à aujourd’hui',
@@ -508,7 +509,7 @@ fr:{title:'Compteur de pas'+NB+': vos minutes de marche en pas, gratuit',h1:'Com
   calH:'Calories',edit:'Modifier',paceOut:'Rythme hors de la plage validée'+NB+'; estimation moins fiable.',howQ:'Comment est-ce calculé'+NB+'?',
   units:'Unités',met:'Métrique',imp:'Impérial',sexA:'Sexe',fem:'Femme',male:'Homme',hgt:'Taille',wgt:'Poids',age:'Âge',sl:'Longueur de pas',opt:'facultatif',yrs:'ans',ageA:'Âge en années',hInA:'Taille, pouces',
   measure:'Pour la mesurer'+NB+': faites 10 pas normaux, mesurez la distance avec un mètre ruban et divisez par 10. Laissez vide pour l’estimer d’après votre taille.',
-  showCal:'Voir mes calories',cancel:'Annuler',rmDet:'Supprimer mes infos',acsm:'Une estimation prudente avec l’équation de marche de l’ACSM, sur terrain plat. Enregistrée uniquement sur cet appareil, comme vos marches.',
+  showCal:'Voir mes calories',cancel:'Annuler',rmDet:'Supprimer mes infos',acsm:'Une estimation prudente avec l’équation de marche de l’ACSM, sur terrain plat, réduite pour tenir compte de la compensation énergétique. Enregistrée uniquement sur cet appareil, comme vos marches.',
   bkH:'Sauvegarde et restauration',
   warn:'<b>Votre journal n’existe que dans ce navigateur.</b> Il n’y a pas de compte et <b>vos marches ne sont jamais stockées en ligne ni envoyées nulle part</b>, donc <b>il n’y a pas d’autre copie</b>. <b>Effacer vos données de navigation</b> (cookies, données de sites) le supprime, et Safari peut aussi le faire si vous n’ouvrez pas cette page pendant environ une semaine.',
   bkHint:'<b>Copiez vos données de temps en temps</b> et gardez-les en lieu sûr, par exemple dans une note ou un e-mail à vous-même. Collez-les ici pour les restaurer.',
@@ -524,7 +525,7 @@ fr:{title:'Compteur de pas'+NB+': vos minutes de marche en pas, gratuit',h1:'Com
   privA:'Confidentialité',gcT:'<b>Vos marches ne quittent jamais cet appareil.</b><br>Nous comptons les visites de façon anonyme avec GoatCounter'+NB+': page, site d’origine, navigateur, appareil, taille d’écran et pays. Pas de cookies, pas d’adresse IP, rien de personnel.',
   gcNo:'Ne pas me compter',gcOk:'Compris',logBy:'Noter par',mMin:'Minutes',mSt:'Pas',saveW:'Enregistrer',undo:'Annuler',langA:'Langue',
   today:'aujourd’hui',yday:'hier',prog:(o,n)=>'Progression '+(o<-1?'du ':'d’')+n,walks:(o,n)=>'Marches '+(o<-1?'du ':'d’')+n,
-  kLbl:(o,n)=>'Calories en plus brûlées en marchant '+(o<-1?'le ':'')+n,forD:(o,n)=>' pour '+(o<-1?'le ':'')+n,logA:'Noter une marche',of:x=>'sur '+x+' pas',
+  kLbl:(o,n)=>'Calories en plus grâce à la marche, après compensation '+(o<-1?'le ':'')+n,forD:(o,n)=>' pour '+(o<-1?'le ':'')+n,logA:'Noter une marche',of:x=>'sur '+x+' pas',
   gross:x=>'Total pendant la marche (dépense au repos incluse)'+NB+': <b>'+x+'</b> kcal',grossNo:'Ajoutez votre âge pour voir le total pendant vos marches, dépense au repos incluse.',
   years:a=>a+' ans',stepW:x=>'pas de '+x,calNo:'Ajoutez vos infos pour voir à peu près combien de calories vos marches brûlent.',
   empty0:'Pas encore de marche aujourd’hui. Touchez Noter le temps ou Noter les pas quand vous en terminez une.',emptyP:'Aucune marche ce jour-là. Touchez Noter le temps ou Noter les pas pour ajouter une marche oubliée.',
@@ -542,13 +543,13 @@ fr:{title:'Compteur de pas'+NB+': vos minutes de marche en pas, gratuit',h1:'Com
   copied:'Copié. Collez-le dans une note pour le garder en sécurité.',copyBlk:'La copie a été bloquée, vos données sont donc dans le champ ci-dessus. Sélectionnez-les et copiez-les à la main.',
   restored:n=>n===1?'1 marche restaurée.':n+' marches restaurées.',badBk:'Cela ne ressemble pas à une sauvegarde de cette page.',
   wipeAll:'Supprimer toutes les données',wipeAllA:'Touchez encore pour tout supprimer',wipeTop:'Tout supprimer',wipeTopA:'Touchez encore pour supprimer',allDel:'Toutes les données supprimées',
-  how:c=>`<h3>Formules</h3>${P([['longueur de pas (m)',c.sl?'votre longueur de pas mesurée':c.k+' × taille (cm) / 100'],['distance (m)','pas × longueur de pas'],['minutes','minutes notées, sinon distance / 75'],['kcal nettes','0,0005 × poids (kg) × distance (m)'],['MB (kcal/jour)','10 × poids + 6,25 × taille − 5 × âge '+c.sx],['kcal au repos','MB / 1440 × minutes'],['kcal brutes','nettes + repos']])}
+  how:c=>`<h3>Formules</h3>${P([['longueur de pas (m)',c.sl?'votre longueur de pas mesurée':c.k+' × taille (cm) / 100'],['distance (m)','pas × longueur de pas'],['minutes','minutes notées, sinon distance / 75'],['kcal nettes','0,0005 × poids (kg) × distance (m)'],['MB (kcal/jour)','10 × poids + 6,25 × taille − 5 × âge '+c.sx],['kcal au repos','MB / 1440 × minutes'],['kcal brutes','nettes + repos'],['IMC','poids (kg) / (taille (cm) / 100)²'],['part comptée','0,72 − 0,018 × (IMC − 25), avec un IMC limité entre 25 et 35'],['kcal en plus','nettes × part comptée']])}
 <h3>Valeurs pour ${c.vn}</h3><ul><li>Pas${NB}: ${c.steps}</li><li>Longueur de pas${NB}: ${c.slv} m (${c.sl?'mesurée par vous':'estimée d’après votre taille'})</li><li>Distance${NB}: ${c.d} m</li><li>Poids${NB}: ${c.w} kg (le plus récent)</li><li>Taille${NB}: ${c.h} cm</li>
 <li>Minutes${NB}: ${c.mn}${c.est?' ('+c.giv+' notées, '+c.eg+' estimées à 4,5 km/h)':''}</li><li>MB${NB}: ${c.age?c.bmr+' kcal/jour, âge '+c.age:'ajoutez votre âge'}</li>
-<li>Nettes${NB}: ${c.net} kcal${c.age?' · repos'+NB+': '+c.rest+' kcal · brutes'+NB+': '+c.gross+' kcal':''}</li></ul>
-<h3>Hypothèses</h3><ul><li>Terrain plat, sans pente.</li><li>Les pas saisis à la main reçoivent des minutes d’après votre rythme, y compris ceux notés avant de le définir. Sans rythme, 4,5 km/h (75 m/min) est utilisé.</li><li>Longueur de pas estimée d’après la taille, sauf si vous l’avez mesurée.</li><li>Arrondi vers le bas, jamais vers le haut. Ni bonus ni multiplicateur.</li><li>La valeur de repos de 3,5 ml/kg/min de l’équation complète de l’ACSM est omise, car elle surestime la dépense au repos. Seul le chiffre net doit s’ajouter à une dépense quotidienne qui inclut déjà le MB (métabolisme de base).</li><li>L’équation de marche est validée pour 50–100 m/min (3–6 km/h).</li></ul>
+<li>Nettes, avant compensation${NB}: ${c.net} kcal${c.age?' · repos'+NB+': '+c.rest+' kcal · brutes'+NB+': '+c.gross+' kcal':''}</li><li>IMC${NB}: ${c.bmi} · part comptée${NB}: ${c.keep}</li><li><b>En plus${NB}: ${c.extra} kcal</b></li></ul>
+<h3>Hypothèses</h3><ul><li>Terrain plat, sans pente.</li><li>Les pas saisis à la main reçoivent des minutes d’après votre rythme, y compris ceux notés avant de le définir. Sans rythme, 4,5 km/h (75 m/min) est utilisé.</li><li>Longueur de pas estimée d’après la taille, sauf si vous l’avez mesurée.</li><li>Arrondi vers le bas, jamais vers le haut.</li><li>Compensation énergétique${NB}: quand on bouge plus, le corps semble économiser un peu d’énergie ailleurs au cours de la journée, et davantage quand l’IMC est élevé. Seule une part des calories nettes est donc comptée. La marche elle-même coûte toujours le montant complet. D’après Careau et al. (2021)${NB}; les limites d’IMC de 25 et 35 sont notre propre choix. C’est une estimation prudente qui varie selon les personnes, et toutes les études ne sont pas d’accord.</li><li>La valeur de repos de 3,5 ml/kg/min de l’équation complète de l’ACSM est omise, car elle surestime la dépense au repos. Seul le chiffre «${NB}en plus${NB}» doit s’ajouter à une dépense quotidienne qui inclut déjà le MB (métabolisme de base).</li><li>L’équation de marche est validée pour 50–100 m/min (3–6 km/h).</li></ul>
 <p><b>Astuce${NB}:</b> mesurez votre longueur de pas${NB}: faites 10 pas normaux, mesurez la distance avec un mètre ruban, divisez par 10 et saisissez-la dans vos infos. C’est ce qui améliore le plus la précision.</p>
-<h3>Sources</h3>${SRC('équation métabolique de la marche','équation du MB','pourquoi la valeur de repos de 3,5 ml/kg/min n’est pas utilisée')}`}
+<h3>Sources</h3>${SRC('équation métabolique de la marche','équation du MB','pourquoi la valeur de repos de 3,5 ml/kg/min n’est pas utilisée','compensation énergétique','une étude qui n’a trouvé aucune compensation')}`}
 };
 const det=()=>{for(const l of navigator.languages||[navigator.language]){const b=String(l).slice(0,2).toLowerCase();if(T[b])return b}return'en'};
 let LG=(l=>T[l]?l:det())(ls('st-lang')),LOC='en-GB';// LOC: dates and numbers ('en-GB' gives 10,000 and 6 December)
@@ -560,12 +561,18 @@ T.en.title=document.title;
 const perMin=()=>S.rate2/S.rmin;
 const sv=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v};
 // Walking calories, conservative (see "How is this calculated?"): NET = ACSM horizontal term only, no resting 3.5 and no grade term;
-// rest = Mifflin-St Jeor BMR over the walk's minutes (75 m/min if not given); gross = net + rest. Display with floor.
+// rest = Mifflin-St Jeor BMR over the walk's minutes (75 m/min if not given); gross = net + rest = the real cost during the walk.
+// extra = net × keep = what the walk adds to the day's total, and the number we show. NET already leaves out resting burn, so never subtract BMR.
+// keep: active people's basal burn drops, offsetting part of the activity: 28% on average, 45.7% at the 90th BMI percentile (Careau et al. 2021,
+// doi:10.1016/j.cub.2021.08.016; author manuscript, the in-press version says 49.2%), so 72% down to 54% counts. The paper gives no BMI for its percentiles: the 25 and 35 anchors are OUR assumption
+// (sample median BMI 25.2), with a straight line between so losing weight never makes the number jump. Observational, and disputed
+// (Howard et al. 2025, doi:10.1073/pnas.2519626122, found no compensation): we pick the lower number for caution. Display with floor.
 function walkKcal({steps,weight_kg:w,height_cm:h,age_years:a,sex,walking_minutes:wm,step_length_m_override:o}){
   if(!(steps>=0&&w>0&&h>0))return null;
   const sl=o>0?o:(sex==='male'?.415:.413)*h/100,d=steps*sl,given=wm>0,min=given?wm:d/75,net=.0005*w*d,
+    bmi=w/(h/100)**2,keep=.72-.018*(Math.min(35,Math.max(25,bmi))-25),
     bmr=a>0?10*w+6.25*h-5*a+(sex==='male'?5:-161):null,rest=bmr==null?null:bmr/1440*min;
-  return{step_length_m:sl,distance_m:d,walking_minutes:min,estMin:!given,net_walk_kcal:net,bmr_kcal_day:bmr,rest_kcal:rest,gross_kcal:rest==null?null:net+rest,
+  return{step_length_m:sl,distance_m:d,walking_minutes:min,estMin:!given,net_walk_kcal:net,bmi,keep,extra_kcal:net*keep,bmr_kcal_day:bmr,rest_kcal:rest,gross_kcal:rest==null?null:net+rest,
     paceOut:given&&steps>0&&(d/wm<50||d/wm>100)}}
 const fl=n=>Math.floor(n).toLocaleString(LOC);// calories always round down
 const kcalOf=(steps,mins)=>{const B=S.body;return B&&walkKcal({steps,weight_kg:B.w,height_cm:B.h,age_years:B.age,sex:B.sex==='m'?'male':'female',walking_minutes:mins,step_length_m_override:B.sl})};
@@ -576,7 +583,7 @@ const okBody=b=>b&&b.h>=100&&b.h<=250&&b.w>=30&&b.w<=300?{sex:b.sex==='m'?'m':'f
 S.body=okBody(S.body);
 const ftIn=cm=>{let i=Math.round(cm/2.54),f=Math.floor(i/12);return[f,i-f*12]};
 const hTxt=B=>B.u==='imp'?ftIn(B.h).join(' ft ')+' in':Math.round(B.h)+' cm', wTxt=B=>B.u==='imp'?Math.round(B.w*2.20462)+' lb':Math.round(B.w*10)/10+' kg', slTxt=B=>B.u==='imp'?Math.round(B.sl/.0254*10)/10+' in':Math.round(B.sl*1000)/10+' cm';
-let calEd=false,dU='met',dSex='';// draft while the details form is open
+let calEd=false,dU='met',dSex='',calTry=false;// draft while the details form is open; calTry = save was tried, so mark what's missing
 const setRmin=v=>{const pm=perMin();S.rmin=v;S.rate2=Math.min(300*v,Math.max(1,Math.round(pm*v)));save();render()};
 
 const MODES={min:{max:600,s:1,b:5,quick:[5,10,15,20,30,45,60],unit:'minutes',one:'minute'},
@@ -607,13 +614,14 @@ function render(){
   const left=Math.max(0,S.goal-steps);
   $('tLeft').textContent=fmt(left);
   $('tLeftMin').textContent=S.paced?fmt(Math.ceil(left/perMin())):'–';
-  const B=S.body,K=B?today.map(kcalL):[],sum=k=>K.reduce((s,r)=>s+r[k],0),net=sum('net_walk_kcal');
-  $('kcalSt').hidden=!B;$('tKcal').textContent=fl(net);$('calRes').hidden=!B||calEd;
+  const B=S.body,K=B?today.map(kcalL):[],sum=k=>K.reduce((s,r)=>s+r[k],0),net=sum('net_walk_kcal'),extra=sum('extra_kcal');
+  $('kcalSt').hidden=!B;$('tKcal').textContent=fl(extra);$('calRes').hidden=!B||calEd;
   if(B&&!calEd){const r0=kcalOf(0,0),d=sum('distance_m'),mn=sum('walking_minutes'),giv=K.filter(r=>!r.estMin).reduce((s,r)=>s+r.walking_minutes,0),n1=x=>x.toLocaleString(LOC,{maximumFractionDigits:1}),rest=sum('rest_kcal');
-    $('cNet').textContent=fl(net);$('cPace').hidden=!K.some(r=>r.paceOut);
+    $('cNet').textContent=fl(extra);$('cPace').hidden=!K.some(r=>r.paceOut);
     $('cGross').innerHTML=B.age?tr('gross',fl(net+rest)):tr('grossNo');
     $('cHow').innerHTML=tr('how',{vn,sl:!!B.sl,k:(B.sex==='m'?.415:.413).toLocaleString(LOC),sx:B.sex==='m'?'+ 5':'− 161',steps:fmt(steps),slv:r0.step_length_m.toLocaleString(LOC,{minimumFractionDigits:3,maximumFractionDigits:3}),
-      d:n1(d),w:n1(B.w),h:n1(B.h),mn:n1(mn),est:K.some(r=>r.estMin),giv:n1(giv),eg:n1(mn-giv),age:B.age,bmr:B.age&&r0.bmr_kcal_day.toLocaleString(LOC,{maximumFractionDigits:2}),net:fl(net),rest:fl(rest),gross:fl(net+rest)})}
+      d:n1(d),w:n1(B.w),h:n1(B.h),mn:n1(mn),est:K.some(r=>r.estMin),giv:n1(giv),eg:n1(mn-giv),age:B.age,bmr:B.age&&r0.bmr_kcal_day.toLocaleString(LOC,{maximumFractionDigits:2}),net:fl(net),rest:fl(rest),gross:fl(net+rest),
+      bmi:n1(r0.bmi),keep:r0.keep.toLocaleString(LOC,{style:'percent',maximumFractionDigits:1}),extra:fl(extra)})}
   $('needCal').hidden=!!B||!S.setup;
   $('calForm').hidden=!calEd;$('calEdit').hidden=!B||calEd;$('calDel').hidden=!B;$('calAdd').hidden=!!B||calEd;
   $('calSum').textContent=B?[tr(B.sex==='m'?'male':'fem'),B.age&&tr('years',B.age),hTxt(B),wTxt(B),B.sl&&tr('stepW',slTxt(B))].filter(Boolean).join(', ')+'.':tr('calNo');
@@ -628,7 +636,7 @@ function render(){
     const w=document.createElement('span');w.className='w';
     const b=document.createElement('b');b.textContent=tr('stepsN',fmt(l.steps));
     w.append(b,document.createTextNode(' · '+(l.manual?(l.mins?'≈'+tr('minsN',l.mins)+', ':'')+tr('hand'):tr('minsN',l.mins))));
-    if(B){const k=document.createElement('span');k.style.whiteSpace='nowrap';const r=kcalL(l);k.textContent=' · '+fl(r.net_walk_kcal)+' kcal';w.append(k);
+    if(B){const k=document.createElement('span');k.style.whiteSpace='nowrap';const r=kcalL(l);k.textContent=' · '+fl(r.extra_kcal)+' kcal';w.append(k);
       if(r.paceOut){const n=document.createElement('small');n.className='pn';n.style.display='block';n.textContent=tr('paceOut');w.append(n)}}
     const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label',tr('delW'));
     x.addEventListener('click',()=>del(l.id));
@@ -670,7 +678,7 @@ function getMins(){let m=parseInt($('mins').value,10);if(!(m>0))m=0;return Math.
 function setMins(m){$('mins').value=Math.max(0,Math.min(MODES[mode].max,m));updatePv()}
 function updatePv(){
   const m=getMins();$('mins').classList.toggle('long',mode==='min'&&m>99);$('unit').textContent=tr(mode==='min'&&m===1?'minute':MODES[mode].unit);$('save').disabled=!m;
-  const st=mode==='st'?m:m*perMin(),r=S.body&&m&&kcalOf(Math.round(st),mode==='st'?stMin(m):m),sm=mode==='st'&&stMin(m),kc=r?tr('xk','<b>'+fl(r.net_walk_kcal)+'</b>')+(r.paceOut?'<br><small class="hint pn">'+tr('paceOut')+'</small>':''):'';
+  const st=mode==='st'?m:m*perMin(),r=S.body&&m&&kcalOf(Math.round(st),mode==='st'?stMin(m):m),sm=mode==='st'&&stMin(m),kc=r?tr('xk','<b>'+fl(r.extra_kcal)+'</b>')+(r.paceOut?'<br><small class="hint pn">'+tr('paceOut')+'</small>':''):'';
   $('pvWrap').innerHTML=tr(mode==='st'?'pvAdd':'pvEq','<b id="pv">'+fmt(st)+'</b>')+(sm?tr('pvMin','<b>'+fmt(sm)+'</b>'):'')+kc;
   for(const c of $('chips').children)c.classList.toggle('on',+c.dataset.m===m);
 }
@@ -721,16 +729,21 @@ function fillCal(u,h,w,sl){dU=u;const I=u==='imp';$('slU').textContent=I?'in':'c
 function readCal(){const n=id=>parseFloat($(id).value.replace(',','.')),I=dU==='imp';
   return{h:I?(n('hA')*12+(n('hB')||0))*2.54:n('hA'),w:I?n('wt')/2.20462:n('wt'),age:n('age'),sl:n('slIn')*(I?.0254:.01)}}
 const setSex=s=>{dSex=s;$('sxF').setAttribute('aria-pressed',String(s==='f'));$('sxM').setAttribute('aria-pressed',String(s==='m'))};
-const openCal=()=>{const B=S.body;calEd=true;setSex(B?B.sex:'');fillCal(B?B.u:'met',B&&B.h,B&&B.w,B&&B.sl);$('age').value=B&&B.age||'';$('calMsg').textContent='';render();$('cal').scrollIntoView({behavior:'smooth',block:'start'});$('uMet').focus({preventScroll:true})};
+// after a failed save: marks every missing or wrong field red and lists what's needed; runs again on each edit, so marks clear as they're fixed
+const markCal=()=>{const r=readCal(),I=dU==='imp',v=k=>r[k],no=(x,a,b)=>!(x>=a&&x<=b),
+    bad=!calTry?[]:[['sxG',!dSex,'mSex'],['hA',no(r.h,100,250),'mH'],['wt',no(r.w,30,300),'mW'],['age',no(r.age,13,110),'mAge'],['slIn',$('slIn').value.trim()&&no(r.sl,.3,1.3),'mSl']].filter(x=>x[1]);
+  for(const id of['sxG','hA','wt','age','slIn']){const on=bad.some(x=>x[0]===id),e=$(id);(id==='sxG'?e:e.closest('.row')).classList.toggle('bad',on);
+    if(id!=='sxG')for(const i of id==='hA'?[e,$('hB')]:[e])on?i.setAttribute('aria-invalid','true'):i.removeAttribute('aria-invalid')}
+  const m=bad.map(x=>tr(x[2],I)).join('\n');if($('calMsg').textContent!==m)$('calMsg').textContent=m;$('calMsg').classList.toggle('bad',!!m);return bad};
+const openCal=()=>{const B=S.body;calEd=true;calTry=false;setSex(B?B.sex:'');fillCal(B?B.u:'met',B&&B.h,B&&B.w,B&&B.sl);$('age').value=B&&B.age||'';markCal();render();$('cal').scrollIntoView({behavior:'smooth',block:'start'});$('uMet').focus({preventScroll:true})};
 $('calAdd').addEventListener('click',openCal);$('calEdit').addEventListener('click',openCal);
 $('ncGo').addEventListener('click',openCal);
 $('calCancel').addEventListener('click',()=>{calEd=false;render();$(S.body?'calEdit':'calAdd').focus()});
-for(const[id,u]of[['uMet','met'],['uImp','imp']])$(id).addEventListener('click',()=>{if(dU===u)return;const r=readCal();fillCal(u,r.h>0&&r.h,r.w>0&&r.w,r.sl>0&&r.sl)});
-$('sxF').addEventListener('click',()=>setSex('f'));$('sxM').addEventListener('click',()=>setSex('m'));
-for(const id of['hA','hB','wt','age','slIn'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('calSave').click()});
-$('calSave').addEventListener('click',()=>{const r=readCal(),b=okBody({sex:dSex,...r,u:dU}),I=dU==='imp';
-  $('calMsg').textContent=!dSex?tr('mSex'):!(r.h>=100&&r.h<=250)?tr('mH',I):!b?tr('mW',I):!b.age?tr('mAge'):$('slIn').value.trim()&&!b.sl?tr('mSl',I):'';
-  if(!b||!dSex||$('calMsg').textContent)return;const had=!!S.body;S.body=b;calEd=false;save();render();$('calEdit').focus();toast(tr(had?'detUp':'calOn'))});
+for(const[id,u]of[['uMet','met'],['uImp','imp']])$(id).addEventListener('click',()=>{if(dU===u)return;const r=readCal();fillCal(u,r.h>0&&r.h,r.w>0&&r.w,r.sl>0&&r.sl);markCal()});
+for(const[id,x]of[['sxF','f'],['sxM','m']])$(id).addEventListener('click',()=>{setSex(x);markCal()});
+for(const id of['hA','hB','wt','age','slIn']){$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('calSave').click()});$(id).addEventListener('input',markCal)}
+$('calSave').addEventListener('click',()=>{calTry=true;const bad=markCal();if(bad.length){const id=bad[0][0];$(id==='sxG'?'sxF':id).focus();return}
+  const b=okBody({sex:dSex,...readCal(),u:dU});if(!b)return;const had=!!S.body;S.body=b;calEd=false;save();render();$('calEdit').focus();toast(tr(had?'detUp':'calOn'))});
 $('calDel').addEventListener('click',()=>{const old=S.body;S.body=null;calEd=false;save();render();$('calAdd').focus();toast(tr('detRm'),()=>{S.body=old;save();render()})});
 $('undo').addEventListener('click',()=>{if(last){last();last=null}$('toast').classList.remove('show')});
 $('toBackup').addEventListener('click',e=>{e.preventDefault();$('backup').open=true;$('backup').scrollIntoView({behavior:'smooth',block:'start'});$('backup').querySelector('summary').focus({preventScroll:true})});
@@ -790,12 +803,15 @@ for(const[b,,a]of wipes)b.addEventListener('click',()=>{
 });
 if(location.hash==='#test'){// unit tests for walkKcal: open the page with #test and read the console
   const M={sex:'male',age_years:31,height_cm:187,weight_kg:130.5},ok=(a,b,t=.05)=>Math.abs(a-b)<=t;let n=0,p=0;
-  const t=(name,inp,exp)=>{const r=walkKcal(inp);for(const k in exp){n++;const v=k==='show_net'?Math.floor(r.net_walk_kcal):k==='show_gross'?Math.floor(r.gross_kcal):r[k];
+  const t=(name,inp,exp)=>{const r=walkKcal(inp);for(const k in exp){n++;const v=k==='show_net'?Math.floor(r.net_walk_kcal):k==='show_gross'?Math.floor(r.gross_kcal):k==='show_extra'?Math.floor(r.extra_kcal):r[k];
     if(ok(v,exp[k],k.startsWith('show')?0:exp[k]*1e-4+1e-9))p++;else console.error('[calories test] '+name+': '+k+' = '+v+', expected '+exp[k])}};
-  t('spec case',{...M,steps:4650,walking_minutes:48},{step_length_m:.77605,distance_m:3608.6325,net_walk_kcal:235.4633,show_net:235,bmr_kcal_day:2323.75,rest_kcal:77.4583,gross_kcal:312.9216,show_gross:312,paceOut:0});
-  t('0 steps',{...M,steps:0},{step_length_m:.77605,distance_m:0,walking_minutes:0,net_walk_kcal:0,bmr_kcal_day:2323.75,rest_kcal:0,gross_kcal:0});
-  t('female, no minutes',{sex:'female',age_years:40,height_cm:165,weight_kg:70,steps:6000},{step_length_m:.68145,distance_m:4088.7,walking_minutes:54.516,net_walk_kcal:143.1045,bmr_kcal_day:1370.25,rest_kcal:51.8754,gross_kcal:194.9799,show_net:143,show_gross:194});
-  t('step length override',{...M,steps:4650,walking_minutes:48,step_length_m_override:.8},{step_length_m:.8,distance_m:3720,net_walk_kcal:242.73,show_net:242,rest_kcal:77.4583,show_gross:320});
+  t('spec case',{...M,steps:4650,walking_minutes:48},{step_length_m:.77605,distance_m:3608.6325,net_walk_kcal:235.4633,show_net:235,bmr_kcal_day:2323.75,rest_kcal:77.4583,gross_kcal:312.9216,show_gross:312,paceOut:0,keep:.54,extra_kcal:127.1502,show_extra:127});
+  t('0 steps',{...M,steps:0},{step_length_m:.77605,distance_m:0,walking_minutes:0,net_walk_kcal:0,bmr_kcal_day:2323.75,rest_kcal:0,gross_kcal:0,extra_kcal:0,show_extra:0});
+  t('female, no minutes',{sex:'female',age_years:40,height_cm:165,weight_kg:70,steps:6000},{step_length_m:.68145,distance_m:4088.7,walking_minutes:54.516,net_walk_kcal:143.1045,bmr_kcal_day:1370.25,rest_kcal:51.8754,gross_kcal:194.9799,show_net:143,show_gross:194,keep:.70719,extra_kcal:101.2021,show_extra:101});
+  t('step length override',{...M,steps:4650,walking_minutes:48,step_length_m_override:.8},{step_length_m:.8,distance_m:3720,net_walk_kcal:242.73,show_net:242,rest_kcal:77.4583,show_gross:320,keep:.54,extra_kcal:131.0742,show_extra:131});
+  t('10,000 steps, BMI over 35',{...M,steps:10000},{keep:.54,extra_kcal:273.4412,show_extra:273});
+  t('10,000 steps, BMI 25 to 35',{...M,weight_kg:104,steps:10000},{keep:.63467,extra_kcal:256.118,show_extra:256});
+  t('BMI under 25',{...M,weight_kg:70,steps:10000},{keep:.72});
   t('pace out of range',{...M,steps:4650,walking_minutes:20},{paceOut:1});
   n+=3;p+=[{...M,steps:-1},{...M,steps:10,weight_kg:0},{...M,steps:10,height_cm:0}].filter(i=>walkKcal(i)===null).length;
   console.log('[calories test] '+p+'/'+n+' passed'+(p===n?'':' (see errors above)'))}
@@ -806,7 +822,7 @@ const applyLang=()=>{LOC=LG==='en'?'en-GB':LG;document.documentElement.lang=LG;d
   for(const e of document.querySelectorAll('[data-ip]'))e.placeholder=tr(e.dataset.ip);
   $('lang').value=LG;for(const b of $('suLang').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.l===LG));disarm()};
 const setLang=l=>{if(!T[l])return;LG=l;ls('st-lang',l);applyLang();$('calMsg').textContent=$('impMsg').textContent='';
-  if(calEd){const r=readCal();fillCal(dU,r.h>0&&r.h,r.w>0&&r.w,r.sl>0&&r.sl)}setMode(mode);render()};
+  if(calEd){const r=readCal();fillCal(dU,r.h>0&&r.h,r.w>0&&r.w,r.sl>0&&r.sl);markCal()}setMode(mode);render()};
 $('lang').innerHTML=Object.entries(LANGS).map(([k,v])=>`<option value="${k}" lang="${k}">${v}</option>`).join('');
 $('suLang').innerHTML=$('lang').previousElementSibling.outerHTML+Object.entries(LANGS).map(([k,v])=>`<button data-l="${k}" lang="${k}">${v}</button>`).join('');
 $('lang').addEventListener('change',e=>setLang(e.target.value));
